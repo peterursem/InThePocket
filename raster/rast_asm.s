@@ -1474,20 +1474,3 @@ _get_video_base:
 	move.b	vid_base_mid,d0
 	lsl.l	#8,d0
 	rts
-
-
-; ==== void set_video_base(UINT16 *); ====
-; PURPOSE: Sets the base of the frame buffer
-; INPUT: UINT16 Pointer
-; OUTPUT: N/A
-	xdef	_set_video_base
-
-frame_address	equ	8
-_set_video_base:
-	link		a6,#0
-	move.l	frame_address(a6),d0
-	lea	vid_base_hi,a0
-	lsr.l	#8,d0
-	movep.w	d0,0(a0)
-	unlk a6
-	rts
