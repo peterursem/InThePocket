@@ -5,6 +5,7 @@ tests: model render raster input music sound effects
 model: tstmodel.tos
 render: tstrend.tos
 raster: tstrast.tos
+vbase: tstvbase.tos
 input: tstinput.tos
 music: music.tos
 sound: psg.tos
@@ -188,3 +189,10 @@ build\test_bmp.o: raster\tests\test_bmp.c raster\tests\tests.h raster\raster.h
 
 build\test_str.o: raster\tests\test_str.c raster\tests\tests.h raster\raster.h
 	cc68x -g -c raster\tests\test_str.c -o build\test_str.o
+
+# ==== VIDEO BASE TEST ====
+tstvbase.tos: $(RASTER) build\tstvbase.o
+	cc68x -g $(RASTER) build\tstvbase.o -o tstvbase.tos
+
+build\tstvbase.o: raster\tstvbase.c raster\raster.h
+	cc68x -g -c raster\tstvbase.c -o build\tstvbase.o
