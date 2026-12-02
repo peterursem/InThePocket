@@ -84,21 +84,3 @@ Vector install_vector(int num, Vector vector)
     Super(old_ssp);
     return orig;
 }
-
-/* ==== Function: get_time ====
-
-PURPOSE: Get the current time value from the VBL clock
-
-INPUT: N/A
-
-OUTPUT: (UINT32) Current time
-*/
-UINT32 get_time()
-{
-    UINT32 time;
-	UINT32 *timer = (UINT32 *)0x462; /* Address of timer value */
-	long exit = Super(0); /* Enter priviledged mode. */
-	time = *timer;			/* Read timer value*/
-	Super(exit);			/* Exit priviledged mode */
-	return time;
-}

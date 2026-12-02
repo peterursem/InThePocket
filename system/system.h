@@ -59,13 +59,3 @@ INPUT:	num (int) The vector number in the table to modify
 OUTPUT: (Vector) Previous vector at num in the table
 */
 Vector install_vector(int num, Vector vector);
-
-/* ==== Function: get_time ====
-
-PURPOSE: Get the current time value from the VBL clock
-
-INPUT: N/A
-
-OUTPUT: (UINT32) Current time
-*/
-UINT32 get_time();
