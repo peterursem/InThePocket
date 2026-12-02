@@ -20,14 +20,14 @@
 
 #include "../types.h"
 
-/* ==== Function: update_fx ====
+/* ==== Function: fx_update ====
 Purpose: Update the PSG registers for SFX end / note changes
 
 Input: elapsed(UINT32) Time since last music update (last render frame)
 
 Output: None
 */
-void update_fx(UINT32 elapsed);
+void fx_update(UINT32 elapsed);
 
 /* ==== Function: fx_miss ====
 Purpose: Start the missed / wrong note effect (out of tone note).

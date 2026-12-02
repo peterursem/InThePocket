@@ -28,65 +28,47 @@ static UINT16 delay_elapsed;
 void music_update_regs(UINT16 mod);
 void disable_keyclick();
 
-/* ==== Function: init_music ====
+/* ==== Function: music_init ====
 Purpose: Setup variables for music playback.
 
 Input: load_track(UINT8 *) Pointer to track to play
 
 Output: None
 */
-void init_music(const UINT8 *load_track)
+void music_init(const UINT8 *load_track)
 {
 	disable_keyclick();
 	track = load_track;
 	delay_elapsed = 0;
 }
 
-/* ==== Function: update_music ====
+/* ==== Function: music_update ====
 Purpose: Perform a track frame action for every vblank passed.
 
-Input: time_elapsed(UINT32) Time passed since the last update.
+Input: N/A
 
 Output: None
 */
-void update_music(UINT32 time_elapsed)
+void music_update()
 {	/* Play music events for this track frame */
-	UINT8 in_super = 0;
-	long exit_ssp;
+	while ((*track) & 0x80)
+	{	/* Register data track frame */
+		UINT16 mod = (((UINT16)*track) << 8) | *(track+1);	/* Get modified register flags */
+		mod &= 0x7FFF;
+		track += 2;
 
-	while (time_elapsed > 0 && *track != TRACK_END)
-	{
-		if ((*track) & 0x80)
-		{	/* Register data track frame */
-			UINT16 mod = (((UINT16)*track) << 8) | *(track+1);	/* Get modified register flags */
-			mod &= 0x7FFF;
-			track += 2;
-
-			if(!in_super) 
-			{	/* Enter super mode if not in super */
-				exit_ssp = Super(0);
-				in_super = 1;
-			}
-
-			music_update_regs(mod);
-		}
-		else
-		{	/* Delay track frame */
-			UINT16 time_remain = (UINT16)(*track) - delay_elapsed;
-			if (time_elapsed >= time_remain)	
-			{/* If delay is done, continue */
-				time_elapsed -= time_remain; /* Subtract waiting frames from time */
-				delay_elapsed = 0;	/* Reset delay_elapsed counter */
-				track++;	/* Next frame */
-			} else {
-				delay_elapsed += time_elapsed; /* Add elapsed time to delay_elapsed counter*/
-				time_elapsed = 0; /* No more frames to process */
-			}
-		}
+		music_update_regs(mod);
 	}
 
-	if(in_super)
-		Super(exit_ssp);
+	if (!((*track) & 0x80))
+	{	/* Delay track frame */
+		UINT16 time_remain = (UINT16)(*track) - (++delay_elapsed);
+		if (time_remain == 0)	
+		{	/* If delay is done, continue */
+			delay_elapsed = 0;	/* Reset delay_elapsed counter */
+			track++;	/* Next frame */
+		}
+	}
 }
 
 /* ==== Function: stop_music ====

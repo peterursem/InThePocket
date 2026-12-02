@@ -21,14 +21,14 @@
 
 #include "../types.h"
 
-/* ==== Function: init_music ====
+/* ==== Function: music_init ====
 Purpose: Setup variables for music playback.
 
 Input: load_track(UINT8 *) Pointer to track to play
 
 Output: None
 */
-void init_music(const UINT8 *load_track);
+void music_init(const UINT8 *load_track);
 
 /* ==== Function: update_music ====
 Purpose: Perform a track frame action for every vblank passed.
