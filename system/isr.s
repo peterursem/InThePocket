@@ -1,0 +1,63 @@
+;	Peter Ursem
+;	purse327@mtroyal.ca
+
+;	Logan Campbell
+;	lcamp702@mtroyal.ca
+
+;	COMP2659-001
+;	Steve Kalmar
+
+;	In the Pocket - Checkpoint 5
+;	Due: Dec 8, 2026
+;	system/isr.s    
+
+;	Status:
+;	  Not Tested:
+;		_isr_vbl
+;	  Tested:
+;		
+
+;	Purpose:
+;	Define ISR routines
+
+; ==== void isr_vbl() ====
+; PURPOSE: Run routines for game VBL
+; INPUT: None
+; OUTPUT: None
+        	xref	_music_update
+		xref	_fx_update
+
+		xref	_synch_clock_tick
+		xref	_cond_key_buffer
+		xref	_cond_misses
+		xref	_cond_game_over
+
+		xref	_has_input
+
+		xdef	_isr_vbl
+		xdef	_request_rend
+_isr_vbl:
+		movem.l	d0-1/a0-1,-(sp)
+	; Update sound (Always 1 tick between)
+		jsr	_music_update
+		jsr	_fx_update
+	; Update events
+		jsr	_synch_clock_tick
+		jsr	_cond_key_buffer
+		jsr	_cond_misses
+		jsr	_cond_game_over
+	; Render Req = 1
+		move.b	#1,_request_rend
+		movem.l	(sp)+,d0-1/a0-1
+		rte
+
+; ==== void isr_vbreq() ====
+; PURPOSE: Run routines for menu VBL
+; INPUT: None
+; OUTPUT: None
+		xdef	_isr_vbreq
+_isr_vbreq:	
+		move.b	#1,_request_rend
+		rte
+
+_request_rend:	dc.b	0
