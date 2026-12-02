@@ -7,7 +7,7 @@
 
 ***
 
-![Game Screenshot](https://github.com/lcamp702/InThePocket/blob/media/screenshots/Cover.png)
+![Game Screenshot](https://github.com/peterursem/InThePocket/blob/media/screenshots/Cover.png)
 
 In the Pocket follows main character Doug as he tries to make a name for himself in the jazz scene. 
 The player plays Doug’s songs by pressing the ASDF keys when the notes corresponding to each key reach their target. 
@@ -22,16 +22,16 @@ With 0 enjoyment, the Doug will be booed off stage and the level will end.
 ## Screenshots
 <table>
   <tr>
-    <td><img src="https://github.com/lcamp702/InThePocket/blob/media/screenshots/Menu.png"></td>
-    <td><img src="https://github.com/lcamp702/InThePocket/blob/media/screenshots/Credits.png"></td>
+    <td><img src="https://github.com/peterursem/InThePocket/blob/media/screenshots/Menu.png"></td>
+    <td><img src="https://github.com/peterursem/InThePocket/blob/media/screenshots/Credits.png"></td>
   </tr>
   <tr>
-    <td><img src="https://github.com/lcamp702/InThePocket/blob/media/screenshots/Game1.png"></td>
-    <td><img src="https://github.com/lcamp702/InThePocket/blob/media/screenshots/Game3.png"></td>
+    <td><img src="https://github.com/peterursem/InThePocket/blob/media/screenshots/Game1.png"></td>
+    <td><img src="https://github.com/peterursem/InThePocket/blob/media/screenshots/Game3.png"></td>
   </tr>
   <tr>
-    <td><img src="https://github.com/lcamp702/InThePocket/blob/media/screenshots/Win.png"></td>
-    <td><img src="https://github.com/lcamp702/InThePocket/blob/media/screenshots/Loss.png"></td>
+    <td><img src="https://github.com/peterursem/InThePocket/blob/media/screenshots/Win.png"></td>
+    <td><img src="https://github.com/peterursem/InThePocket/blob/media/screenshots/Loss.png"></td>
   </tr>
 </table>
 
@@ -41,10 +41,10 @@ With 0 enjoyment, the Doug will be booed off stage and the level will end.
 
 | Object | Struct | Behaviour | Image |
 |---|---|---|:---:|
-| Meter | INT8 enjoyment<br />UINT32 score<br />INT8 multiplier<br />INT8 multi_progress<br />INT8 dirty | Tracks score, enjoyment, and multiplier | ![Full Sax Meter](https://github.com/lcamp702/InThePocket/blob/media/assets/sax_filled.bmp) ![Full Sax Meter](https://github.com/lcamp702/InThePocket/blob/media/assets/sax_empty.bmp) ![Full Sax Meter](https://github.com/lcamp702/InThePocket/blob/media/screenshots/Score.png) |
-| Note | UINT32 time  *Time note appears on screen*<br />UINT8 pitch  *Track note shows up on*<br />UINT8 duration  *Note icon*<br />UINT8 neighbour *Next note plays at the same time*| Stores time for note events | ![Whole Note](https://github.com/lcamp702/InThePocket/blob/media/assets/note_head_whole.bmp)<br />![Half Note](https://github.com/lcamp702/InThePocket/blob/media/assets/note_head_half.bmp)<br />![Black Note](https://github.com/lcamp702/InThePocket/blob/media/assets/note_head_black.bmp) |
-| Targets | UINT8 Targets[TARGET_COUNT] | Turn on when the corresponding key is pressed | ![Targets](https://github.com/lcamp702/InThePocket/blob/media/screenshots/Targets.png) |
-| Chart | N/A | N/A | ![Chart](https://github.com/lcamp702/InThePocket/blob/media/screenshots/Chart.png) |
+| Meter | INT8 enjoyment<br />UINT32 score<br />INT8 multiplier<br />INT8 multi_progress<br />INT8 dirty | Tracks score, enjoyment, and multiplier | ![Full Sax Meter](https://github.com/peterursem/InThePocket/blob/media/assets/sax_filled.bmp) ![Full Sax Meter](https://github.com/peterursem/InThePocket/blob/media/assets/sax_empty.bmp) ![Full Sax Meter](https://github.com/peterursem/InThePocket/blob/media/screenshots/Score.png) |
+| Note | UINT32 time  *Time note appears on screen*<br />UINT8 pitch  *Track note shows up on*<br />UINT8 duration  *Note icon*<br />UINT8 neighbour *Next note plays at the same time*| Stores time for note events | ![Whole Note](https://github.com/peterursem/InThePocket/blob/media/assets/note_head_whole.bmp)<br />![Half Note](https://github.com/peterursem/InThePocket/blob/media/assets/note_head_half.bmp)<br />![Black Note](https://github.com/peterursem/InThePocket/blob/media/assets/note_head_black.bmp) |
+| Targets | UINT8 Targets[TARGET_COUNT] | Turn on when the corresponding key is pressed | ![Targets](https://github.com/peterursem/InThePocket/blob/media/screenshots/Targets.png) |
+| Chart | N/A | N/A | ![Chart](https://github.com/peterursem/InThePocket/blob/media/screenshots/Chart.png) |
   
 ***
 
