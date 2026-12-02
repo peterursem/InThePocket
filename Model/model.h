@@ -45,7 +45,6 @@ UINT8 new_bg;	(Flag for changing backgrounds)
 == Clock (70Hz) ==
 UINT32 game_clock;	(Ticks since game start)
 UINT32 start_time;	(Clock ticks at game start)
-UINT32 last_interval; (Ticks passed since last model update)
 */
 typedef struct Model
 {
@@ -62,8 +61,6 @@ typedef struct Model
 
 	/* ==== Clock ====*/
 	UINT32 game_clock;	/*Ticks since game start*/
-	UINT32 start_time;	/*Clock ticks at game start*/
-	UINT32 last_interval;	/*Ticks passed since last model update*/
 } Model;
 
 /* ==== Function: model_init ====
@@ -73,7 +70,7 @@ INPUT: Takes Model, the song array, and the amount of notes as parameters.
 
 OUTPUT: N/A
 */
-void model_init(Model *model, const Note *arr, UINT16 notes_amt, UINT32 time_now);
+Model *model_init(const Note *arr, UINT16 notes_amt);
 
 /* ==== Function: model_next_disp_note ====
 PURPOSE: Calculates the index of the last note on screen. This gives the bounds for the array which is functional. Assumes the array is non empty.
@@ -102,5 +99,15 @@ OUTPUT: N/A
 */
 
 void model_clear_key_buff(Model *model);
+
+/* ==== Function: model_enable_target ====
+PURPOSE: Enable one of the targets in a model object.
+
+INPUT: Pointer to Model
+
+OUTPUT: N/A
+*/
+
+void model_enable_target(Model *model, UINT8 target);
 
 #endif
