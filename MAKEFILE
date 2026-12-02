@@ -12,13 +12,16 @@ effects: fx.tos
 
 # ==== SYSTEM CALLS ====
 # No ext dependencies
-SYSTEM =	build\system.o build\input.o
+SYSTEM =	build\system.o build\input.o system\isr.o
 
 build\system.o: system\system.c system\system.h
 	cc68x -g -c system\system.c -o build\system.o
 
 build\input.o: system\input.c system\input.h
 	cc68x -g -c system\input.c -o build\input.o
+
+system\isr.o: system\isr.s system\isr.h
+	gen -D -L2 system\isr.s
 
 # ==== MODEL OBJECTS ====
 # No ext dependencies
