@@ -44,15 +44,20 @@ int main()
 	*/
 
     UINT16 frames = 1; /* 1-4 frames of delay to test lag handling */
+	long old_ssp;
 
     music_init(track);
 
     Vsync();
 
+	old_ssp = Super(0);
+
     while(!Cconis()) {
         music_update();
         Vsync();
     }
+
+	Super(old_ssp);
 
     Cconin();
     return 0;
