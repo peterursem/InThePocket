@@ -137,8 +137,8 @@ psg.tos: $(SOUND) $(SYSTEM) build\psgtst.o
 build\musictst.o: sound\tests\musictst.c sound\music.h
 	cc68x -g -c sound\tests\musictst.c -o build\musictst.o
 
-music.tos: $(SOUND) $(MUSIC) $(SYSTEM) build\musictst.o
-	cc68x -g $(SOUND) $(MUSIC) $(SYSTEM) build\musictst.o -o music.tos
+music.tos: $(SOUND) $(MUSIC) $(SYSTEM) $(EVENTS) $(MODEL) build\musictst.o
+	cc68x -g $(SOUND) $(MUSIC) $(SYSTEM) $(EVENTS) $(MODEL) build\musictst.o -o music.tos
 
 build\fxtst.o: sound\tests\fxtst.c sound\effects.h sound\psg.h
 	cc68x -g -c sound\tests\fxtst.c -o build\fxtst.o

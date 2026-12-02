@@ -51,6 +51,7 @@ Output: None
 */
 void music_update()
 {	/* Play music events for this track frame */
+
 	while ((*track) & 0x80)
 	{	/* Register data track frame */
 		UINT16 mod = (((UINT16)*track) << 8) | *(track+1);	/* Get modified register flags */
@@ -102,7 +103,7 @@ void music_update_regs(UINT16 mod) {
 	while (mod)
 	{
 		if (mod & 1)
-			write_psg(reg, *track++); /* Write to register and advance track to next byte of track frame */
+			write_psg(reg, *(track++)); /* Write to register and advance track to next byte of track frame */
 			
 		reg++;
 		mod >>= 1;
