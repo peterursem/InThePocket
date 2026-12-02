@@ -42,14 +42,14 @@ void music_init(const UINT8 *load_track)
 	delay_elapsed = 0;
 }
 
-/* ==== Function: music_update ====
+/* ==== Function: music_step ====
 Purpose: Perform a track frame action for every vblank passed.
 
 Input: N/A
 
 Output: None
 */
-void music_update()
+void music_step()
 {	/* Play music events for this track frame */
 
 	while ((*track) & 0x80)

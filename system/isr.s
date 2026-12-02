@@ -24,7 +24,7 @@
 ; PURPOSE: Run routines for game VBL
 ; INPUT: None
 ; OUTPUT: None
-        	xref	_music_update
+        xref	_music_step
 		xref	_fx_update
 
 		xref	_synch_clock_tick
@@ -39,7 +39,7 @@
 _isr_vbl:
 		movem.l	d0-1/a0-1,-(sp)
 	; Update sound (Always 1 tick between)
-		jsr	_music_update
+		jsr	_music_step
 		jsr	_fx_update
 	; Update events
 		jsr	_synch_clock_tick

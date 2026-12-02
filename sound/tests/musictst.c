@@ -53,7 +53,7 @@ int main()
 	old_ssp = Super(0);
 
     while(!Cconis()) {
-        music_update();
+        music_step();
         Vsync();
     }
 

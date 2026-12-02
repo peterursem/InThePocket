@@ -30,14 +30,14 @@ Output: None
 */
 void music_init(const UINT8 *load_track);
 
-/* ==== Function: music_update ====
+/* ==== Function: music_step ====
 Purpose: Perform a track frame action for every vblank passed.
 
 Input: N/A
 
 Output: None
 */
-void music_update();
+void music_step();
 
 /* ==== Function: stop_music ====
 Purpose: Stop all sound playback (Wrapper for stop_sound in Super mode()).
