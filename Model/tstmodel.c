@@ -37,15 +37,19 @@ int main(void)
 
 	UINT16 i;
 	UINT8 hit;
-	static Model test_model;
+	static Model *test_model;
+
+	cond_init(*test_model);
+	synch_init(*test_model)
+
 	/*test model_init*/
 
 	printf("Press any key to proceed with model_init test\n");
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 0);
-	print_model(&test_model);
+	test_model = model_init(test_song, TEST_SONG_LEN);
+	print_model(test_model);
 	/*synch_clock_tick test
 	*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
@@ -59,9 +63,9 @@ int main(void)
 	Cconin();
 	for (i = 0; i < 4; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 		printf("-- TICK -- \n");
-		print_model(&test_model);
+		print_model(test_model);
 	}
 
 	/*advance head test
@@ -73,15 +77,15 @@ int main(void)
 	fflush(stdout);
 	Cconin();
 
-	print_model(&test_model);
+	print_model(test_model);
 	for (i = 0; i < 5; i++)
 	{
-		model_advance_head(&test_model);
+		model_advance_head(test_model);
 		printf("--ADVANCE HEAD--\n");
-		print_model(&test_model);
+		print_model(test_model);
 	}
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 
 	/*cond_game_over test*/
 	printf("Press any key to proceed with cond_game_over test\n");
@@ -90,15 +94,15 @@ int main(void)
 
 	for (i = 0; i < 595; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 595; i < 615; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
-		print_model(&test_model);
-		printf("game over = %d \n", cond_game_over(&test_model));
+		print_model(test_model);
+		printf("game over = %d \n", cond_game_over());
 	}
 
 	/*cond_game_over (enjoyment = 10) test
@@ -112,19 +116,19 @@ int main(void)
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 	test_model.meter.enjoyment = 10;
 	for (i = 0; i < 595; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 595; i < 615; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
-		print_model(&test_model);
-		printf("game over = %d \n", cond_game_over(&test_model));
+		print_model(test_model);
+		printf("game over = %d \n", cond_game_over());
 	}
 
 	/*cond_is_song_over test
@@ -139,19 +143,19 @@ int main(void)
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 	for (i = 0; i < 595; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 595; i < 615; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		test_model.meter.enjoyment = 64;
 		printf("-- TICK -- \n");
-		print_model(&test_model);
-		printf("song over = %d \n", cond_game_over(&test_model));
+		print_model(test_model);
+		printf("song over = %d \n", cond_game_over());
 	}
 
 	/*Test that key inputs yield correct pitch values
@@ -180,22 +184,22 @@ int main(void)
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 	for (i = 0; i < 560; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 560; i < 615; i++)
 	{
 		test_model.meter.enjoyment = 64;
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
-		asynch_key_hit(&test_model, 'a');
-		cond_check_key_buffer(&test_model);
+		asynch_key_hit(test_model, 'a');
+		cond_key_buffer();
 		printf("hitting a gives ");
-		print_meter(&test_model.meter);
-		print_note(&test_model.notes[test_model.head]);
+		print_meter(test_model.meter);
+		print_note(test_model.notes[test_model.head]);
 	}
 	/*asynch_key_hit (pitch 1) test
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
@@ -209,66 +213,66 @@ int main(void)
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 	for (i = 0; i < 560; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 560; i < 615; i++)
 	{
 		test_model.meter.enjoyment = 64;
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
-		asynch_key_hit(&test_model, 's');
-		cond_check_key_buffer(&test_model);
+		asynch_key_hit(test_model, 's');
+		cond_key_buffer();
 		printf("hitting s gives ");
-		print_meter(&test_model.meter);
-		print_note(&test_model.notes[test_model.head]);
+		print_meter(test_model.meter);
+		print_note(test_model.notes[test_model.head]);
 	}
 	/*asynch_key_hit (pitch 2) test*/
 	printf("Press any key to proceed with asynch_key_hit (pitch 2) test\n");
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 	for (i = 0; i < 560; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 560; i < 615; i++)
 	{
 		test_model.meter.enjoyment = 64;
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
-		asynch_key_hit(&test_model, 'd');
-		cond_check_key_buffer(&test_model);
+		asynch_key_hit(test_model, 'd');
+		cond_key_buffer();
 		printf("hitting d gives ");
-		print_meter(&test_model.meter);
-		print_note(&test_model.notes[test_model.head]);
+		print_meter(test_model.meter);
+		print_note(test_model.notes[test_model.head]);
 	}
 	/*asynch_key_hit (pitch 3) test*/
 	printf("Press any key to proceed with asynch_key_hit (pitch 3) test\n");
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 	for (i = 0; i < 560; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 560; i < 615; i++)
 	{
 		test_model.meter.enjoyment = 64;
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
-		asynch_key_hit(&test_model, 'f');
-		cond_check_key_buffer(&test_model);
+		asynch_key_hit(test_model, 'f');
+		cond_key_buffer();
 		printf("hitting f gives ");
-		print_meter(&test_model.meter);
-		print_note(&test_model.notes[test_model.head]);
+		print_meter(test_model.meter);
+		print_note(test_model.notes[test_model.head]);
 	}
 
 	/*asynch_apply_hit test
@@ -282,25 +286,25 @@ int main(void)
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	test_model = model_init(test_song, TEST_SONG_LEN);
 	for (i = 0; i < 560; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 560; i < 615; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
 		if (test_model.head < test_model.note_count)
 		{
-			hit = note_is_hit(&test_model.notes[test_model.head], test_model.game_clock, test_model.last_interval, KEY_F);
+			hit = note_is_hit(test_model.notes[test_model.head], test_model.game_clock, test_model.last_interval, KEY_F);
 			if (hit)
 			{
-				meter_apply_hit(&test_model.meter);
-				model_advance_head(&test_model);
+				meter_apply_hit(test_model.meter);
+				model_advance_head(test_model);
 				printf("hit applied, meter now gives ");
-				print_meter(&test_model.meter);
+				print_meter(test_model.meter);
 			}
 		}
 	}
@@ -317,36 +321,36 @@ int main(void)
 	fflush(stdout);
 	Cconin();
 
-	model_init(&test_model, test_song, TEST_SONG_LEN, 1);
+	model_init(test_model, test_song, TEST_SONG_LEN, 1);
 	for (i = 0; i < 560; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 	}
 	for (i = 560; i < 568; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
+		synch_clock_tick();
 		if (test_model.head < test_model.note_count &&
-		    !note_is_hit(&test_model.notes[test_model.head], test_model.game_clock, test_model.last_interval, KEY_F))
+		    !note_is_hit(test_model.notes[test_model.head], test_model.game_clock, test_model.last_interval, KEY_F))
 		{
 			printf("applying miss, meter now gives ");
-			print_meter(&test_model.meter);
-			meter_apply_miss(&test_model.meter);
+			print_meter(test_model.meter);
+			meter_apply_miss(test_model.meter);
 		}
 	}
 	for (i = 568; i < 615; i++)
 	{
-		synch_clock_tick(&test_model, (UINT32)i);
-		cond_check_misses(&test_model);
+		synch_clock_tick();
+		cond_misses();
 		printf("-- TICK -- \n");
 		if (test_model.head < test_model.note_count)
 		{
-			hit = note_is_hit(&test_model.notes[test_model.head], test_model.game_clock, test_model.last_interval, KEY_F);
+			hit = note_is_hit(test_model.notes[test_model.head], test_model.game_clock, test_model.last_interval, KEY_F);
 			if (hit)
 			{
-				meter_apply_hit(&test_model.meter);
-				model_advance_head(&test_model);
+				meter_apply_hit(test_model.meter);
+				model_advance_head(test_model);
 				printf("hit applied, meter now gives ");
-				print_meter(&test_model.meter);
+				print_meter(test_model.meter);
 			}
 		}
 	}
