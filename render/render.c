@@ -61,6 +61,8 @@ static INT8 last_enjoyment[2] = {-1, -1};
 static INT8 last_mul_progress[2] = {-1, -1};
 static INT8 last_multi[2] = {-1, -1};
 
+static Model *rendModel;
+
 /* ==== Function: render_init ====
 PURPOSE: Reset static variables for another game
 
@@ -68,7 +70,7 @@ INPUT: None
 
 OUTPUT: N/A
 */
-void render_init()
+void render_init(Model *model)
 {
 	last_enjoyment[0] = -1;
 	last_enjoyment[1] = -1;
@@ -76,6 +78,8 @@ void render_init()
 	last_mul_progress[1] = -1;
 	last_multi[0] = -1;
 	last_multi[1] = -1;
+
+	rendModel = model;
 }
 
 /* ==== Function: render ====
@@ -87,47 +91,47 @@ INPUT: base(UINT32 *): Pointer to frame buffer,
 
 OUTPUT: N/A
 */
-void render(UINT32 *base, UINT8 buffer, Model *model)
+void render(UINT32 *base, UINT8 buffer)
 {
 	UINT16 i, end_note;
 	UINT32 playback_col;
 
-	if (model->new_bg)
+	if (rendModel->new_bg)
 	{ /* Render background and staff */
 		clear_screen(base);
 		render_staff(base);
 		plot_20l_bitmap(base, 0, bg, BG_HEIGHT);
-		model->new_bg--;
+		rendModel->new_bg--;
 	}
 
-	if (model->meter.dirty)
+	if (rendModel->meter.dirty)
 	{
-		render_enjoyment(base, buffer, model->meter.enjoyment);
-		render_multiplier(base, buffer, SCORE_ROW, SCORE_COL, model->meter.multiplier, model->meter.multi_progress);
-		model->meter.dirty--;
+		render_enjoyment(base, buffer, rendModel->meter.enjoyment);
+		render_multiplier(base, buffer, SCORE_ROW, SCORE_COL, rendModel->meter.multiplier, rendModel->meter.multi_progress);
+		rendModel->meter.dirty--;
 	}
-	if (model->meter.dirty_sco)
+	if (rendModel->meter.dirty_sco)
 	{
-		render_score(base, SCORE_ROW, SCORE_COL, model->meter.score);
-		model->meter.dirty_sco--;
+		render_score(base, SCORE_ROW, SCORE_COL, rendModel->meter.score);
+		rendModel->meter.dirty_sco--;
 	}
 
 	clean_staff(base); /* Clear between staff lines */
 
-	render_targets(base, model->targets);
+	render_targets(base, rendModel->targets);
 	
-	end_note = model_next_disp_note(model);
-	playback_col = NOTE_START_X - model->game_clock; /* Note position offset */
+	end_note = model_next_disp_note(rendModel);
+	playback_col = NOTE_START_X - rendModel->game_clock; /* Note position offset */
 
-	for (i = model->head; i < end_note; i++)
-		if (model->notes[i].hit == 0) /* If note is not hit, draw it */
-			render_note(base, &model->notes[i], playback_col);
+	for (i = rendModel->head; i < end_note; i++)
+		if (rendModel->notes[i].hit == 0) /* If note is not hit, draw it */
+			render_note(base, &rendModel->notes[i], playback_col);
 	
 	/* Check for game ended condition */
-	if (model->head >= model->note_count)
-        render_end_screen(base, "You Win", 7, "This cat can jam!", 17, model->meter.score);
-	else if (model->meter.enjoyment <= 0)
-		render_end_screen(base, "Game Over", 9, "Doug was booed off stage", 24, model->meter.score);
+	if (rendModel->head >= rendModel->note_count)
+        render_end_screen(base, "You Win", 7, "This cat can jam!", 17, rendModel->meter.score);
+	else if (rendModel->meter.enjoyment <= 0)
+		render_end_screen(base, "Game Over", 9, "Doug was booed off stage", 24, rendModel->meter.score);
 }
 
 
