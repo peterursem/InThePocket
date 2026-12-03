@@ -60,7 +60,9 @@ OUTPUT: N/A
 */
 void set_screen(UINT32 *base)
 {
-	Setscreen((void *)-1, (void *)base, (INT16)-1);
+	long old_ssp = Super(0);
+	asm_set_screen(base);
+	Super(old_ssp);
 }
 
 /* ==== Function: install_vector ====
