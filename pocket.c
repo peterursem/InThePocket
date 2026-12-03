@@ -72,6 +72,25 @@ void main_init_buffers(UINT32 *buffers[2])
 	buffers[1] = buff_256();
 }
 
+/* ==== Function: wait_secs ====
+PURPOSE: Busy wait for some # of seconds, based on timing of VBLs
+
+INPUT: (UINT32 *[2]) Pointer to array of 2 buffer pointers
+
+OUTPUT: N/A
+*/
+void wait_secs(UINT32 time)
+{
+	UINT32 frames = 0;
+	while(frames < (time * 70))
+		if (request_rend)
+		{
+			frames++;
+			request_rend = false;
+		}
+	return;
+}
+
 /* ==== Function: play_game ====
 PURPOSE: Plays In the Pocket.
 
@@ -81,7 +100,6 @@ OUTPUT: N/A
 */
 void play_game(UINT32 *buffers[2], UINT8 *buffer)
 {
-	UINT16 frames = 0;
 	Vector old_vbl;
 	Model *model = model_init(song, SONG_NOTES);
 
@@ -102,24 +120,20 @@ void play_game(UINT32 *buffers[2], UINT8 *buffer)
 			render(buffers[*buffer], *buffer); /* Render to back buffer */
 			set_screen(buffers[*buffer]); /* Show previous back buffer */
 			*buffer = 1 - *buffer; /* Swap back buffer index */
+			
 			request_rend = false;
 		}
 	}
 
-	stop_music();
+	install_vector(28, old_vbl); /* Remove game ISRs and reinstall menu ISR */
+
+	stop_music();	/* Stop all sound */
+
 	render(buffers[*buffer], *buffer);
 	set_screen(buffers[*buffer]);
 	*buffer = 1 - *buffer;
 
-	install_vector(28, old_vbl);
-
-	while(frames < (END_SCREEN_TIME * 70))
-	/* Show end screen until keypress */
-		if (request_rend)
-		{
-			frames++;
-			request_rend = 0;
-		}
+	wait_secs(END_SCREEN_TIME);
 }
 
 /* ==== Function: display_menu ====
@@ -129,10 +143,9 @@ INPUT: N/A
 
 OUTPUT: N/A
 */
-
 bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 {
-	UINT16 frames = 0;
+	UINT32 frame = 0;
     bool play = true;
 	char c;
 
@@ -160,7 +173,7 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
                 selected = true;
         }
 
-        if (frames >= 35)
+        if (frame >= 35)
         {
             if (shown == 0)
                 shown = button;
@@ -171,28 +184,23 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
             set_screen(buffers[*buffer]);
             *buffer = 1 - *buffer;
             
-			frames = 0;
+			frame = 0;
         }
 
 		if (request_rend)
 		{
-			frames++;
-			request_rend = 0;
+			frame++;
+			request_rend = false;
 		}
     }
 
 	if (play)
 	{	/* Show pre-game credits */
-		frames = 0;
 		render_credit_splash(buffers[*buffer]);
 		set_screen(buffers[*buffer]);
 		*buffer = 1 - *buffer; /* Swap back buffer index */
-		while(frames < (CREDIT_SCREEN_TIME * 70))
-			if (request_rend)
-			{
-				frames++;
-				request_rend = 0;
-			}
+
+		wait_secs(CREDIT_SCREEN_TIME);
 	}
 	
     return play;

@@ -44,7 +44,6 @@ UINT8 new_bg;	(Flag for changing backgrounds)
 
 == Clock (70Hz) ==
 UINT32 game_clock;	(Ticks since game start)
-UINT32 start_time;	(Clock ticks at game start)
 */
 typedef struct Model
 {
