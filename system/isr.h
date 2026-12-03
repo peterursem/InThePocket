@@ -39,3 +39,13 @@ INPUT: N/A
 OUTPUT: N/A
 */
 void isr_vbreq();
+
+/*	==== UINT8 set_ipl(UINT8 level) ====
+
+PURPOSE: Request a frame render for every VBL
+
+INPUT: level (UINT8) The interrupt mask level
+
+OUTPUT: The last interrupt mask level
+*/
+UINT8 set_ipl(UINT8 level);
