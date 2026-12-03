@@ -23,11 +23,11 @@
 /* ==== Function: fx_update ====
 Purpose: Update the PSG registers for SFX end / note changes
 
-Input: elapsed(UINT32) Time since last music update (last render frame)
+Input: None
 
 Output: None
 */
-void fx_update(UINT32 elapsed);
+void fx_update();
 
 /* ==== Function: fx_miss ====
 Purpose: Start the missed / wrong note effect (out of tone note).

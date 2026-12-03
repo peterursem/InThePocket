@@ -93,16 +93,19 @@ void test_miss_end()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	4		miss should stop		fx_miss(),		reg 10 = 0,				as expected
-			after 15 frames			update_fx(15)	reg 7 bits 2 and 5
+			after 15 frames			fx_update(15)	reg 7 bits 2 and 5
 													set
 	*/
 
     UINT8 mixer = 0;
     UINT8 volume = 0;
+    UINT8 i = 0;
     long exit;
 
     fx_miss();
-    update_fx(15);
+
+    for (i = 0; i < 15; i++)
+        fx_update();
 
     exit = Super(0);
     read_psg(7, &mixer);
@@ -187,16 +190,18 @@ void test_press_end()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	8		press should stop		fx_press(),		reg 10 = 0,				as expected
-			after 15 frames			update_fx(15)	reg 7 bits 2 and 5
+			after 15 frames			fx_update(15)	reg 7 bits 2 and 5
 													set
 	*/
 
     UINT8 mixer = 0;
     UINT8 volume = 0;
+    UINT8 i;
     long exit;
 
     fx_press();
-    update_fx(15);
+    for (i = 0; i < 15; i++)
+        fx_update();
 
     exit = Super(0);
     read_psg(7, &mixer);
@@ -232,6 +237,7 @@ void test_fx_multi()
     UINT8 coarse = 0;
     UINT8 env = 0;
     UINT8 shape = 0;
+    UINT8 i;
     long exit;
 
     fx_multi();
@@ -248,7 +254,8 @@ void test_fx_multi()
     else
         printf("fx_multi starts on C5: FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
     fflush(stdout);
 }
 
@@ -264,31 +271,35 @@ void test_multi_notes()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	10		second note at 25		fx_multi(),		reg 4 = 0xAA (E5)		as expected
-			frames left				update_fx(5)
-	11		third note at 20		update_fx(5)	reg 4 = 0x8F (G5)		as expected
+			frames left				fx_update(5)
+	11		third note at 20		fx_update(5)	reg 4 = 0x8F (G5)		as expected
 			frames left
-	12		last note at 10			update_fx(10)	reg 4 = 0x6B (C6)		as expected
+	12		last note at 10			fx_update(10)	reg 4 = 0x6B (C6)		as expected
 			frames left
 	*/
 
     UINT8 n2 = 0;
     UINT8 n3 = 0;
     UINT8 n4 = 0;
+    UINT8 i;
     long exit;
 
     fx_multi();
 
-    update_fx(5);
+    for (i = 0; i < 5; i++)
+        fx_update();
     exit = Super(0);
     read_psg(4, &n2);
     Super(exit);
 
-    update_fx(5);
+    for (i = 0; i < 5; i++)
+        fx_update();
     exit = Super(0);
     read_psg(4, &n3);
     Super(exit);
 
-    update_fx(10);
+    for (i = 0; i < 10; i++)
+        fx_update();
     exit = Super(0);
     read_psg(4, &n4);
     Super(exit);
@@ -308,7 +319,8 @@ void test_multi_notes()
     else
         printf("fx_multi note 4 (C6): FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
     fflush(stdout);
 }
 
@@ -324,16 +336,18 @@ void test_multi_end()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	13		multi should stop		fx_multi(),		reg 10 = 0,				as expected
-			after 30 frames			update_fx(30)	reg 7 bits 2 and 5
+			after 30 frames			fx_update(30)	reg 7 bits 2 and 5
 													set
 	*/
 
     UINT8 mixer = 0;
     UINT8 volume = 0;
+    UINT8 i;
     long exit;
 
     fx_multi();
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
 
     exit = Super(0);
     read_psg(7, &mixer);
@@ -370,6 +384,7 @@ void test_priority()
     UINT8 mixer = 0;
     UINT8 shape = 0;
     UINT8 fine = 0;
+    UINT8 i;
     long exit;
 
     fx_multi();
@@ -384,7 +399,9 @@ void test_priority()
     else
         printf("fx_press ignored during multi: FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
+
     fx_press();
     fx_miss();
     exit = Super(0);
@@ -408,7 +425,9 @@ void test_priority()
     else
         printf("fx_multi overrides miss: FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
+
     fflush(stdout);
 }
 
@@ -425,7 +444,7 @@ void sync_fx(int syncs)
     for (i = 0; i < syncs; i++)
     {
         Vsync();
-        update_fx(1);
+        fx_update();
     }
 }
 
