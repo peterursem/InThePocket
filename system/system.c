@@ -60,37 +60,29 @@ OUTPUT: N/A
 */
 void set_screen(UINT32 *base)
 {
-	Setscreen((void *)-1, (void *)base, (INT16)-1);
+	long old_ssp = Super(0);
+	asm_set_screen(base);
+	Super(old_ssp);
 }
 
-/* ==== Function: disable_cursor ====
+/* ==== Function: install_vector ====
 
-PURPOSE: Prevent the OS cursor flash on the main framebuffer
+PURPOSE: Install a new ISR vector in the table, return the old one for safety.
 
-INPUT: N/A
+INPUT:	num (int) The vector number in the table to modify
+	vector (Vector) The vector to place in the table
 
-OUTPUT: N/A
+OUTPUT: (Vector) Previous vector at num in the table
 */
-void disable_cursor()
+Vector install_vector(int num, Vector vector)
 {
-	printf("\033f");
-	fflush(stdout);
-}
+    Vector *vectp = (Vector *)((long)num << 2);
 
-/* ==== Function: get_time ====
+    long old_ssp = Super(0);
 
-PURPOSE: Get the current time value from the VBL clock
+    Vector orig = *vectp;	/* Save original vector */
+    *vectp = vector; /* Write new vector  */
 
-INPUT: N/A
-
-OUTPUT: (UINT32) Current time
-*/
-UINT32 get_time()
-{
-    UINT32 time;
-	UINT32 *timer = (UINT32 *)0x462; /* Address of timer value */
-	long exit = Super(0); /* Enter priviledged mode. */
-	time = *timer;			/* Read timer value*/
-	Super(exit);			/* Exit priviledged mode */
-	return time;
+    Super(old_ssp);
+    return orig;
 }

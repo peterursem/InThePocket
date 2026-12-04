@@ -21,23 +21,23 @@
 
 #include "../types.h"
 
-/* ==== Function: init_music ====
+/* ==== Function: music_init ====
 Purpose: Setup variables for music playback.
 
 Input: load_track(UINT8 *) Pointer to track to play
 
 Output: None
 */
-void init_music(const UINT8 *load_track);
+void music_init(const UINT8 *load_track);
 
-/* ==== Function: update_music ====
+/* ==== Function: music_step ====
 Purpose: Perform a track frame action for every vblank passed.
 
-Input: time_elapsed(UINT32) Time passed since the last update.
+Input: N/A
 
 Output: None
 */
-void update_music(UINT32 time_elapsed);
+void music_step();
 
 /* ==== Function: stop_music ====
 Purpose: Stop all sound playback (Wrapper for stop_sound in Super mode()).

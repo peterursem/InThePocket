@@ -21,32 +21,41 @@
 
 #include "../model/model.h"
 
-/* ==== Function: cond_check_misses ====
-PURPOSE: Checks to see if index points at a missed note, and if so updates the meter and repeats until head points at an "alive" note
+/* ==== Function cond_init ====
+PURPOSE: Bind conditional events to a new model.
 
-INPUT: pointer to Model
+INPUT: Pointer to Model
 
 OUTPUT: N/A
 */
-void cond_check_misses(Model *model);
+void cond_init(Model *newModel);
+
+/* ==== Function: cond_misses ====
+PURPOSE: Checks to see if index points at a missed note, and if so updates the meter and repeats until head points at an "alive" note
+
+INPUT: N/A
+
+OUTPUT: N/A
+*/
+void cond_misses();
 
 /* ==== Function: cond_game_over ====
 PURPOSE: Checks if game is over (enjoyment meter has gone to 0, quit key input flag was set)
 
-INPUT: pointer to Model
-
-OUTPUT: (bool) Game is over?
-*/
-bool cond_game_over(const Model *model);
-
-/* ==== Function: cond_check_key_buffer ====
-PURPOSE: checks key buffer and triggers appropriate events
-
-INPUT: Pointer to game model
+INPUT: N/A
 
 OUTPUT: N/A
 */
-void cond_check_key_buffer(Model *model);
+void cond_game_over();
+
+/* ==== Function: cond_key_buffer ====
+PURPOSE: checks key buffer and triggers appropriate events
+
+INPUT: N/A
+
+OUTPUT: N/A
+*/
+void cond_key_buffer();
 
 
 #endif

@@ -18,7 +18,6 @@
 
 #include "effects.h"
 #include "psg.h"
-#include "../system/system.h"
 #include <osbind.h>
 
 #define MISS_DUR	15
@@ -35,29 +34,29 @@
 #define C7	00065
 
 const UINT16 tones[12] = {
-	00226, 00212, 00176, 00164,
-	00152, 00140, 00127, 00117,
-	00107, 00077, 00070, 00061};
+	00226, 00164, 00061, 00070,
+	00127, 00176, 00117, 00140,
+	00107, 00152, 00212, 00077 };
+static int tone = 0;
 
 static int multi_time = 0;
 static int miss_time = 0;
 static int press_time = 0;
 
-/* ==== Function: update_fx ====
+/* ==== Function: fx_update ====
 Purpose: Update the PSG registers for SFX end / note changes
 
-Input: elapsed(UINT32) Time since last music update (last render frame)
+NOTE: CALL IN SUPER
+
+Input: N/A
 
 Output: None
 */
-void update_fx(UINT32 elapsed)
+void fx_update()
 {
-	long exit_ssp = 0;
-
 	if (miss_time > 0)
 	{
-		exit_ssp = Super(0);
-		miss_time -= elapsed;
+		miss_time--;
 		if (miss_time <= 0)
 		{
 			set_volume(2, 0);
@@ -66,8 +65,7 @@ void update_fx(UINT32 elapsed)
 	}
 	else if (press_time > 0)
 	{
-		exit_ssp = Super(0);
-		press_time -= elapsed;
+		press_time--;
 		if (press_time <= 0)
 		{
 			set_volume(2, 0);
@@ -76,8 +74,7 @@ void update_fx(UINT32 elapsed)
 	}
 	else if (multi_time > 0)
 	{
-		exit_ssp = Super(0);
-		multi_time -= elapsed;
+		multi_time--;
 		if (multi_time <= 0)
 		{
 			set_volume(2, 0);
@@ -99,14 +96,13 @@ void update_fx(UINT32 elapsed)
 			set_envelope(0x9, 0x0400);
 		}
 	}
-
-	if (exit_ssp)
-		Super(exit_ssp);
 }
 
 /* ==== Function: fx_miss ====
 Purpose: Start the missed / wrong note effect (out of tone note).
 		Overrides all other SFX.
+
+NOTE: CALL IN SUPER
 
 Input: None
 
@@ -114,10 +110,7 @@ Output: None
 */
 void fx_miss()
 {
-	UINT16 tone = tones[get_time() % 12];
-	long exit_ssp = Super(0);
-
-	set_tone(2, tone);
+	set_tone(2, tones[tone]);
 	enable_channel(2, 1, 0);
 	set_volume(2, 0x1F);
 	set_envelope(0xA, 0x000F);
@@ -125,7 +118,7 @@ void fx_miss()
 	miss_time = MISS_DUR;
 	multi_time = 0;
 	press_time = 0;
-	Super(exit_ssp);
+	tone = (++tone) % 12;
 }
 
 /* ==== Function: fx_press ====
@@ -160,13 +153,14 @@ void fx_press()
 Purpose: Play a level up arpeggio for multiplier increases.
 		Overrides all other SFX.
 
+NOTE: CALL IN SUPER
+
 Input: None
 
 Output: None
 */
 void fx_multi()
 {
-	long exit_ssp = Super(0);
 	set_tone(2, C5);
 	enable_channel(2, 1, 0);
 	set_volume(2, 0x1F);
@@ -175,5 +169,4 @@ void fx_multi()
 	multi_time = MULTI_DUR;
 	miss_time = 0;
 	press_time = 0;
-	Super(exit_ssp);
 }

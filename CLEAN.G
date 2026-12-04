@@ -10,6 +10,10 @@ echo 'Delete sound ASM objects'
 cd sound
 Rm *.o
 cd ..
+echo 'Delete system ASM objects'
+cd system
+Rm *.o
+cd ..
 echo 'Delete C object files'
 cd build
 Rm *.o

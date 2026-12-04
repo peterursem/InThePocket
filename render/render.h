@@ -28,21 +28,21 @@
 /* ==== Function: render_init ====
 PURPOSE: Reset static variables for another game
 
-INPUT: None
+INPUT: Pointer to model
 
 OUTPUT: N/A
 */
-void render_init();
+void render_init(Model *model);
 
 /* ==== Function: render ====
 PURPOSE: Master render function. Calls the other render functions, and renders the game world onto the screen.
 
 INPUT: base(UINT32 *): Pointer to frame buffer,
-	   model(Model *): Pointer to Model
+	   buffer(UINT8): The buffer index
 
 OUTPUT: N/A
 */
-void render(UINT32 *base, UINT8 buffer, Model *model);
+void render(UINT32 *base, UINT8 buffer);
 
 /* ==== Function: render_menu ====
 PURPOSE: Renders the menu.

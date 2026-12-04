@@ -17,18 +17,28 @@
 
 #include "synch.h"
 
-/* ==== Function: synch_clock_tick ====
-PURPOSE: Updates model clock based on the realtime clock value.
+Model *evtModel;
 
-INPUT: Pointer to Model,
-	The current time from the system clock (UINT32)
+/* ==== Function synch_init ====
+PURPOSE: Bind synchronous events to a new model.
+
+INPUT: Pointer to Model
 
 OUTPUT: N/A
 */
-void synch_clock_tick(Model *model, UINT32 time_now)
+void synch_init(Model *model)
 {
-	/* Sync game clock based on real time */
-	UINT32 time = time_now - model->start_time;
-	model->last_interval = time - model->game_clock;
-	model->game_clock = time;
+	evtModel = model;
+}
+
+/* ==== Function: synch_clock_tick ====
+PURPOSE: Updates model clock based on the realtime clock value.
+
+INPUT: N/A
+
+OUTPUT: N/A
+*/
+void synch_clock_tick()
+{
+	evtModel->game_clock++;
 }

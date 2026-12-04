@@ -21,11 +21,11 @@
 #include "render/render.h"
 #include "system/system.h"
 #include "system/input.h"
+#include "system/isr.h"
 #include "events/events.h"
 #include "song/song.h"
 #include "sound/music.h"
 #include "sound/track.h"
-#include "sound/effects.h"
 
 #define CREDIT_SCREEN_TIME 3 /* Credit screen linger time in seconds */
 #define END_SCREEN_TIME 3 /* End screen linger time in seconds */
@@ -45,6 +45,7 @@ int main()
 {
 	UINT32 *buffers[2];
 	UINT8 buffer = 0;
+	Vector sys_vbl = install_vector(28, isr_vbreq);
 
 	main_init_buffers(buffers);
 
@@ -52,6 +53,8 @@ int main()
 		play_game(buffers, &buffer);
 	
 	set_screen(buffers[0]);
+
+	install_vector(28, sys_vbl);
 
 	return 0;
 }
@@ -64,12 +67,28 @@ INPUT: (UINT32 *[2]) Pointer to array of 2 buffer pointers
 OUTPUT: N/A
 */
 void main_init_buffers(UINT32 *buffers[2])
-{
-	/* Stop OS cursor blink */
-	disable_cursor();
-	/* Initialize buffer pointers */
+{	/* Initialize buffer pointers */
 	buffers[0] = get_pbase();
 	buffers[1] = buff_256();
+}
+
+/* ==== Function: wait_secs ====
+PURPOSE: Busy wait for some # of seconds, based on timing of VBLs
+
+INPUT: (UINT32 *[2]) Pointer to array of 2 buffer pointers
+
+OUTPUT: N/A
+*/
+void wait_secs(UINT32 time)
+{
+	UINT32 frames = 0;
+	while(frames < (time * 70))
+		if (request_rend)
+		{
+			frames++;
+			request_rend = false;
+		}
+	return;
 }
 
 /* ==== Function: play_game ====
@@ -79,62 +98,42 @@ INPUT: N/A
 
 OUTPUT: N/A
 */
-void play_game(UINT32 *buffers[2], UINT8 *buffer){
+void play_game(UINT32 *buffers[2], UINT8 *buffer)
+{
+	Vector old_vbl;
+	Model *model = model_init(song, SONG_NOTES);
 
-	UINT32 time_then, time_now, time_flip;
-	Model model;
+	music_init(track);
+	cond_init(model);
+	synch_init(model);
+	render_init(model);
 
-	bool quit = false;
-	bool render_ready = false;
+	old_vbl = install_vector(28, isr_vbl);
 
-	time_then = get_time();
-	model_init(&model, song, SONG_NOTES, time_then);
-
-	render_init();
-	render(buffers[*buffer], *buffer, &model);
-	time_then = get_time();
-
-	init_music(track);
-
-	quit = false;
-	while (!quit)
+	while (!model->quit_request_buff)
 	{
-		time_now = get_time();
-
 		if (has_input())
-			asynch_key_hit(&model, get_scan_input());
+			asynch_key_hit(model, get_scan_input());
 			
-		if (!render_ready && (time_now > time_then))
+		if (request_rend)
 		{
-			synch_clock_tick(&model, time_now);
-
-			cond_check_key_buffer(&model); /* Apply key hit/misses */
-			cond_check_misses(&model); /* Apply passed note misses */
-			quit = cond_game_over(&model);
-			update_fx(model.last_interval);
-			update_music(model.last_interval);
-
+			render(buffers[*buffer], *buffer); /* Render to back buffer */
 			set_screen(buffers[*buffer]); /* Show previous back buffer */
 			*buffer = 1 - *buffer; /* Swap back buffer index */
-
-			time_flip = time_now;
-			render_ready = true; /* Ready to render on next tick */
-		}
-		else if (render_ready && (time_now > time_flip))
-		{
-			render(buffers[*buffer], *buffer, &model); /* Render to back buffer */
-			time_then = get_time();
-			render_ready = false; /* No longer ready to render */
+			
+			request_rend = false;
 		}
 	}
 
-	stop_music();
-	render(buffers[*buffer], *buffer, &model);
+	install_vector(28, old_vbl); /* Remove game ISRs and reinstall menu ISR */
+
+	stop_music();	/* Stop all sound */
+
+	render(buffers[*buffer], *buffer);
 	set_screen(buffers[*buffer]);
 	*buffer = 1 - *buffer;
 
-	time_now = get_time();
-	while((get_time() - time_now) < (70 * END_SCREEN_TIME)); /* Show end screen for 3 seconds */
+	wait_secs(END_SCREEN_TIME);
 }
 
 /* ==== Function: display_menu ====
@@ -144,11 +143,9 @@ INPUT: N/A
 
 OUTPUT: N/A
 */
-
-bool display_menu(UINT32 *buffers[2], UINT8 *buffer){
-
-	UINT32 time_then = get_time();
-	UINT32 time_now;
+bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
+{
+	UINT32 frame = 0;
     bool play = true;
 	char c;
 
@@ -176,9 +173,7 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer){
                 selected = true;
         }
 
-        time_now = get_time();
-
-        if (time_now - time_then >= 35)
+        if (frame >= 35)
         {
             if (shown == 0)
                 shown = button;
@@ -188,8 +183,15 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer){
             render_menu(buffers[*buffer], shown);
             set_screen(buffers[*buffer]);
             *buffer = 1 - *buffer;
-            time_then = time_now;
+            
+			frame = 0;
         }
+
+		if (request_rend)
+		{
+			frame++;
+			request_rend = false;
+		}
     }
 
 	if (play)
@@ -197,7 +199,8 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer){
 		render_credit_splash(buffers[*buffer]);
 		set_screen(buffers[*buffer]);
 		*buffer = 1 - *buffer; /* Swap back buffer index */
-		while(get_time() < (time_now + CREDIT_SCREEN_TIME * 70));
+
+		wait_secs(CREDIT_SCREEN_TIME);
 	}
 	
     return play;
