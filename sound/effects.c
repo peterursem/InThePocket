@@ -46,6 +46,8 @@ static int press_time = 0;
 /* ==== Function: fx_update ====
 Purpose: Update the PSG registers for SFX end / note changes
 
+NOTE: CALL IN SUPER
+
 Input: N/A
 
 Output: None
@@ -100,6 +102,8 @@ void fx_update()
 Purpose: Start the missed / wrong note effect (out of tone note).
 		Overrides all other SFX.
 
+NOTE: CALL IN SUPER
+
 Input: None
 
 Output: None
@@ -148,6 +152,8 @@ void fx_press()
 /* ==== Function: fx_multi ====
 Purpose: Play a level up arpeggio for multiplier increases.
 		Overrides all other SFX.
+
+NOTE: CALL IN SUPER
 
 Input: None
 
