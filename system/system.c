@@ -33,7 +33,14 @@ OUTPUT: (UINT32 *) Pointer to the screen buffer base
 */
 UINT32 *get_pbase()
 {
-	return (UINT32 *)Physbase();
+	long exit_ssp;
+	UINT32 *pbase;
+
+	exit_ssp = Super(0);
+	pbase = asm_physbase();
+	Super(exit_ssp);
+
+	return pbase;
 }
 
 /* ==== Function: buff_256 ====
