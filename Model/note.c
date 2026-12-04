@@ -28,9 +28,15 @@ OUTPUT: N/A
 void note_init(Note *note, UINT32 time, UINT8 pitch, UINT8 duration, Note *neighbour)
 {
 	note->time = time;
+
+	if (pitch > 2) pitch = 2;
 	note->pitch = pitch;
+
+	if (duration > 2) duration = 2;
 	note->duration = duration;
+
 	note->neighbour = neighbour;
+	
 	note->hit = 0;
 }
 

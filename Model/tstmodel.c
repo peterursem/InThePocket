@@ -24,9 +24,9 @@
 
 static const Note test_song[] = {
 	{0, 0, 0},
-	{1, 0, 1},
-	{3, 0, 2},
-	{10, 0, 3}};
+	{5, 1, 1},
+	{10, 2, 2},
+	{15, 3, 3}};
 
 #define TEST_SONG_LEN (sizeof(test_song) / sizeof(test_song[0]))
 
@@ -39,8 +39,11 @@ int main(void)
 	UINT16 i;
 	UINT8 hit;
 	Model *test_model;
+	long old_ssp;
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 
 	/*test model_init*/
 	cond_init(test_model);
@@ -52,6 +55,8 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	print_model(test_model);
 
 	/* synch_clock_tick test
@@ -104,20 +109,24 @@ int main(void)
 	printf("key_press_buff[0] after clear: %d\n", test_model->key_press_buff[0]);
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 
 	/* cond_game_over test */
 	printf("Press any key to proceed with cond_game_over test\n");
 	fflush(stdout);
 	Cconin();
 
-	for (i = 0; i < 595; i++)
+	for (i = 0; i < 600; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 595; i < 615; i++)
+	for (i = 600; i < 630; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		print_model(test_model);
 		cond_game_over();
@@ -136,15 +145,19 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	test_model->meter.enjoyment = 10;
-	for (i = 0; i < 595; i++)
+	for (i = 0; i < 600; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 595; i < 615; i++)
+	for (i = 600; i < 630; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		print_model(test_model);
 		cond_game_over();
@@ -163,14 +176,18 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
-	for (i = 0; i < 595; i++)
+	cond_init(test_model);
+	synch_init(test_model);
+	for (i = 0; i < 600; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 595; i < 615; i++)
+	for (i = 600; i < 630; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		test_model->meter.enjoyment = 64;
 		printf("-- TICK -- \n");
 		print_model(test_model);
@@ -206,15 +223,19 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	for (i = 0; i < 560; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 560; i < 615; i++)
+	for (i = 560; i < 630; i++)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		asynch_key_hit(test_model, 'a');
 		cond_key_buffer();
@@ -237,15 +258,19 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	for (i = 0; i < 560; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 560; i < 615; i++)
+	for (i = 560; i < 630; i++)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		asynch_key_hit(test_model, 's');
 		cond_key_buffer();
@@ -261,15 +286,19 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	for (i = 0; i < 560; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 560; i < 615; i++)
+	for (i = 560; i < 630; i++)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		asynch_key_hit(test_model, 'd');
 		cond_key_buffer();
@@ -285,15 +314,19 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	for (i = 0; i < 560; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 560; i < 615; i++)
+	for (i = 560; i < 630; i++)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		asynch_key_hit(test_model, 'f');
 		cond_key_buffer();
@@ -315,14 +348,18 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	for (i = 0; i < 560; i++)
 	{
 		synch_clock_tick();
 	}
-	for (i = 560; i < 615; i++)
+	for (i = 560; i < 630; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		if (test_model->head < test_model->note_count)
 		{
@@ -348,6 +385,8 @@ int main(void)
 	Cconin();
 
 	test_model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(test_model);
+	synch_init(test_model);
 	for (i = 0; i < 560; i++)
 	{
 		synch_clock_tick();
@@ -363,10 +402,12 @@ int main(void)
 			meter_apply_miss(&test_model->meter);
 		}
 	}
-	for (i = 568; i < 615; i++)
+	for (i = 568; i < 630; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		printf("-- TICK -- \n");
 		if (test_model->head < test_model->note_count)
 		{

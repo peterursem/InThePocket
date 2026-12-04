@@ -28,9 +28,9 @@
 
 static const Note test_song[] = {
 	{0, 0, 0},
-	{1, 0, 1},
-	{3, 0, 2},
-	{10, 0, 3}};
+	{5, 1, 1},
+	{10, 2, 2},
+	{15, 3, 3}};
 
 #define TEST_SONG_LEN (sizeof(test_song) / sizeof(test_song[0]))
 #define RENDER_EVERY 5 /* ticks between renders in long loops */
@@ -43,7 +43,7 @@ int main(void)
 {
 	UINT16 i;
 	UINT8 hit;
-	long exit_ssp;
+	long old_ssp;
 	UINT32 *base = (UINT32 *)Physbase();
 	Model *test_model;
 
@@ -109,7 +109,9 @@ int main(void)
 	for (i = 595; i < 615; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		cond_game_over();
 		show_frame(test_model, base);
 	}
@@ -131,7 +133,9 @@ int main(void)
 	for (i = 595; i < 615; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		cond_game_over();
 		show_frame(test_model, base);
 	}
@@ -152,7 +156,9 @@ int main(void)
 	for (i = 595; i < 615; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		test_model->meter.enjoyment = 64;
 		cond_game_over();
 		show_frame(test_model, base);
@@ -169,7 +175,9 @@ int main(void)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		asynch_key_hit(test_model, 'a');
 		cond_key_buffer();
 		if (i % RENDER_EVERY == 0)
@@ -194,7 +202,9 @@ int main(void)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		asynch_key_hit(test_model, 's');
 		cond_key_buffer();
 		if (i % RENDER_EVERY == 0)
@@ -212,7 +222,9 @@ int main(void)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		asynch_key_hit(test_model, 'd');
 		cond_key_buffer();
 		if (i % RENDER_EVERY == 0)
@@ -230,7 +242,9 @@ int main(void)
 	{
 		test_model->meter.enjoyment = 64;
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		asynch_key_hit(test_model, 'f');
 		cond_key_buffer();
 		if (i % RENDER_EVERY == 0)
@@ -253,7 +267,9 @@ int main(void)
 	for (i = 560; i < 615; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		if (test_model->head < test_model->note_count)
 		{
 			hit = note_is_hit(&test_model->notes[test_model->head], test_model->game_clock, KEY_F);
@@ -291,7 +307,9 @@ int main(void)
 	for (i = 568; i < 615; i++)
 	{
 		synch_clock_tick();
+		old_ssp = Super(0);
 		cond_misses();
+		Super(old_ssp);
 		if (test_model->head < test_model->note_count)
 		{
 			hit = note_is_hit(&test_model->notes[test_model->head], test_model->game_clock, KEY_F);
@@ -304,9 +322,9 @@ int main(void)
 		}
 	}
 
-	exit_ssp = Super(0);
+	old_ssp = Super(0);
 	stop_sound();
-	Super(exit_ssp);
+	Super(old_ssp);
 	return 0;
 }
 
