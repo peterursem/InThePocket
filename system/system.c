@@ -21,7 +21,6 @@
 #include <stdio.h> /* For disabling cursor, hopefully there is a better way. */
 #include "system.h"
 
-
 static UINT32 buffer[8064]; /* Extra 64 longs for 256 byte alignment */
 
 /* ==== Function: get_pbase ====
@@ -36,7 +35,7 @@ UINT32 *get_pbase()
 {
 	long exit_ssp;
 	UINT32 *pbase;
-	
+
 	exit_ssp = Super(0);
 	pbase = asm_physbase();
 	Super(exit_ssp);
