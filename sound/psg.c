@@ -17,6 +17,7 @@
 */
 
 #include "psg.h"
+#include "../system/isr.h"
 
 #define NOISE_REG 0x6
 #define SETTINGS_REG 0x7
@@ -73,9 +74,10 @@ Output: None
 */
 void enable_channel(UINT8 channel, UINT8 tone_on, UINT8 noise_on)
 {
-	UINT8 settings;
+	UINT8 settings, last_ipl;
 	if (channel > 2) return; /* Reject invalid channel */
 
+	last_ipl = set_ipl(7);
 	read_psg(SETTINGS_REG, &settings); /* Get contents of settings register */
 
 	/* 1 = off for PSG settings */
@@ -90,6 +92,7 @@ void enable_channel(UINT8 channel, UINT8 tone_on, UINT8 noise_on)
 		settings &= ~(1<<(channel+3));
 
 	write_psg(SETTINGS_REG, settings);
+	set_ipl(last_ipl);
 }
 
 /* ==== Function: set_noise ====
@@ -133,11 +136,14 @@ Output: None
 void stop_sound()
 {
 	UINT8 settings;
-	read_psg(SETTINGS_REG, &settings); /* Get contents of settings register */
+	UINT8 last_ipl = set_ipl(7);
 
+	read_psg(SETTINGS_REG, &settings); /* Get contents of settings register */
 	/* 1 = off for PSG settings */
 	settings |= 0x3F; /* Disable all channels */
 	write_psg(SETTINGS_REG, settings);
+
+	set_ipl(last_ipl);
 
 	write_psg(VOLUME_REG,     0); /* Channel A — clears M bit + volume */
 	write_psg(VOLUME_REG + 1, 0); /* Channel B */

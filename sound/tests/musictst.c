@@ -16,24 +16,10 @@
 	sound/musictst.c
 */
 
-#include "music.h"
-#include "track.h"
+#include "../music.h"
+#include "../track.h"
 #include <osbind.h>
-#include <stdlib.h>
-
-/*------ Function: sync_wait ------
-PURPOSE: Waits for a number of vertical blanks (70 per second).
-
-INPUT: frames, the number of vertical blanks to wait
-
-OUTPUT: N/A
-*/
-void sync_wait(UINT16 frames)
-{
-    UINT16 i;
-    for (i = 0; i < frames; i++)
-        Vsync();
-}
+#include <stdio.h>
 
 /*------ Function: main ------
 PURPOSE: Loops the track, calling update_music after a random wait of 1-4 frames
@@ -58,16 +44,20 @@ int main()
 	*/
 
     UINT16 frames = 1; /* 1-4 frames of delay to test lag handling */
+	long old_ssp;
 
-    init_music(track);
+    music_init(track);
 
     Vsync();
 
+	old_ssp = Super(0);
+
     while(!Cconis()) {
-        update_music(frames);
-        frames = (rand() & 3) + 1;
-        sync_wait(frames);
+        music_step();
+        Vsync();
     }
+
+	Super(old_ssp);
 
     Cconin();
     return 0;

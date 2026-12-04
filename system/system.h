@@ -49,22 +49,13 @@ OUTPUT: N/A
 */
 void set_screen(UINT32 *base);
 
-/* ==== Function: disable_cursor ====
+/* ==== Function: install_vector ====
 
-PURPOSE: Prevent the OS cursor flash on the main framebuffer
+PURPOSE: Install a new ISR vector in the table, return the old one for safety.
 
-INPUT: N/A
+INPUT:	num (int) The vector number in the table to modify
+	vector (Vector) The vector to place in the table
 
-OUTPUT: N/A
+OUTPUT: (Vector) Previous vector at num in the table
 */
-void disable_cursor();
-
-/* ==== Function: get_time ====
-
-PURPOSE: Get the current time value from the VBL clock
-
-INPUT: N/A
-
-OUTPUT: (UINT32) Current time
-*/
-UINT32 get_time();
+Vector install_vector(int num, Vector vector);

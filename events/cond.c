@@ -16,81 +16,93 @@
 */
 
 #include "cond.h"
-#include "../model/model.h"
 #include "../sound/effects.h"
 
-#define SONG_PLAYING model->head < model->note_count /* The head is not at the end of the song */
-#define NOTE_PASSED model->game_clock > (model->notes[model->head].time + TRAVEL_TICKS + HIT_WINDOW) /* Game clock passed hit time */
+#define SONG_PLAYING evtModel->head < evtModel->note_count /* The head is not at the end of the song */
+#define NOTE_PASSED evtModel->game_clock > (evtModel->notes[evtModel->head].time + TRAVEL_TICKS + HIT_WINDOW) /* Game clock passed hit time */
 
-/* ==== Function: cond_check_misses ====
-PURPOSE: Checks to see if index points at a missed note, and if so updates the meter and repeats until head points at an "alive" note
+static Model *evtModel;
 
-INPUT: pointer to Model
+/* ==== Function cond_init ====
+PURPOSE: Bind conditional events to a new model.
+
+INPUT: Pointer to Model
 
 OUTPUT: N/A
 */
-void cond_check_misses(Model *model)
+void cond_init(Model *newModel) {
+	evtModel = newModel;
+}
+
+/* ==== Function: cond_misses ====
+PURPOSE: Checks to see if index points at a missed note, and if so updates the meter and repeats until head points at an "alive" note
+
+INPUT: N/A
+
+OUTPUT: N/A
+*/
+void cond_misses()
 {
 	while (SONG_PLAYING && NOTE_PASSED)
 	{																	/*checks that the head is pointed at a note that has passed the hit window*/
-		if (!model->notes[model->head].hit)
+		if (!evtModel->notes[evtModel->head].hit)
 		{
-			meter_apply_miss(&model->meter);
+			meter_apply_miss(&evtModel->meter);
 			fx_miss();
 		}
 
-		model_advance_head(model);										/*advances index*/
+		model_advance_head(evtModel);										/*advances index*/
 	}
 }
 
 /* ==== Function: cond_game_over ====
 PURPOSE: Checks if game is over (enjoyment meter has gone to 0, quit key input flag was set)
 
-INPUT: pointer to Model
-
-OUTPUT: (bool) Game is over?
-*/
-bool cond_game_over(const Model *model)
-{	
-	UINT8 quit_flag = model->quit_request_buff;
-	bool no_enjoyment = model->meter.enjoyment <= 0;
-	bool song_ended = model->head >= model->note_count;
-	return no_enjoyment || song_ended || quit_flag;
-}
-
-/* ==== Function: cond_check_key_buffer ====
-PURPOSE: checks key buffer and triggers appropriate events
-
-INPUT: Pointer to game model
+INPUT: N/A
 
 OUTPUT: N/A
 */
-void cond_check_key_buffer(Model *model){
+void cond_game_over()
+{	
+	UINT8 quit_flag = evtModel->quit_request_buff;
+	bool no_enjoyment = evtModel->meter.enjoyment <= 0;
+	bool song_ended = evtModel->head >= evtModel->note_count;
+	evtModel->quit_request_buff = no_enjoyment || song_ended || quit_flag;
+}
+
+/* ==== Function: cond_key_buffer ====
+PURPOSE: checks key buffer and triggers appropriate events
+
+INPUT: N/A
+
+OUTPUT: N/A
+*/
+void cond_key_buffer(){
 	UINT8 i;
-	UINT8 multi = model->meter.multiplier;
+	UINT8 multi = evtModel->meter.multiplier;
 
 	for(i = 0; i<TARGET_COUNT; i++){
-		if(model->key_press_buff[i] && SONG_PLAYING){
-			model->targets[i] = true;
+		if(evtModel->key_press_buff[i] && SONG_PLAYING){
+			model_enable_target(evtModel, i);
 			
-			if(note_is_hit(&model->notes[model->head], model->game_clock, model->last_interval, i))
+			if(note_is_hit(&evtModel->notes[evtModel->head], evtModel->game_clock, i))
 			{
-				meter_apply_hit(&model->meter);
+				meter_apply_hit(&evtModel->meter);
 				
-				if (model->meter.multiplier > multi)
+				if (evtModel->meter.multiplier > multi)
 					fx_multi();
 
-				if(model->notes[model->head].hit)
-					model_advance_head(model);
+				if(evtModel->notes[evtModel->head].hit)
+					model_advance_head(evtModel);
 			}
 			else
 			{
-				meter_apply_miss(&model->meter);
+				meter_apply_miss(&evtModel->meter);
 				fx_miss();
 			}
 		}
 	}
 
-	model_clear_key_buff(model);
+	model_clear_key_buff(evtModel);
 }
 

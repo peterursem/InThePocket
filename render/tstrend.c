@@ -20,49 +20,311 @@
 */
 
 #include "render.h"
+#include "../sound/psg.h"
 #include "../events/events.h"
 #include "../raster/raster.h"
 #include <osbind.h>
 #include <stdio.h>
 
 static const Note test_song[] = {
-    {  0, 0, 0 },
-    {  4, 1, 1 },
-    {  8, 2, 2 },
-    {  10, 3, 2 }};
+	{0, 0, 0},
+	{5, 1, 1},
+	{10, 2, 2},
+	{15, 3, 3}};
 
 #define TEST_SONG_LEN (sizeof(test_song) / sizeof(test_song[0]))
-#define RENDER_EVERY 10 /* ticks between renders in long loops */
+#define RENDER_EVERY 5 /* ticks between renders in long loops */
 
 void show(const char *title);
+Model *reset_all(void);
 void show_frame(Model *model, UINT32 *base);
-void tick_and_show(Model *model, UINT32 *base, UINT16 ticks, UINT16 step);
-void skip_ticks(Model *model, UINT16 ticks);
-void apply_hits_and_show(Model *model, UINT32 *base);
-void test_init(Model *model, UINT32 *base);
-void test_clock_tick(Model *model, UINT32 *base);
-void test_advance_head(Model *model, UINT32 *base);
-void test_game_over(Model *model, UINT32 *base, INT8 enjoyment, const char *title);
-void test_hit(Model *model, UINT32 *base, char key);
-void test_apply_hit(Model *model, UINT32 *base);
-void test_apply_miss(Model *model, UINT32 *base);
 
 int main(void)
 {
+	UINT16 i;
+	UINT8 hit;
+	long old_ssp;
 	UINT32 *base = (UINT32 *)Physbase();
-	static Model test_model;
+	Model *test_model;
 
-	test_init(&test_model, base);
-	test_clock_tick(&test_model, base);
-	test_advance_head(&test_model, base);
-	test_game_over(&test_model, base, ENJOYMENT_START, "cond_game_over");
-	test_hit(&test_model, base, 'a');
-	test_hit(&test_model, base, 's');
-	test_hit(&test_model, base, 'd');
-	test_hit(&test_model, base, 'f');
-	test_apply_hit(&test_model, base);
-	test_apply_miss(&test_model, base);
+	/* test render_menu and render_credit_splash */
+	show("render_menu (selected = 0, 1, 2) & render_credit_splash");
+	render_menu(base, 0);
+	Cconin();
+	render_menu(base, 1);
+	Cconin();
+	render_menu(base, 2);
+	Cconin();
+	render_credit_splash(base);
+	Cconin();
+	clear_screen(base);
 
+	/* test model_init & render_init */
+	show("model_init");
+	test_model = reset_all();
+	show_frame(test_model, base);
+
+	/* synch_clock_tick test
+	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
+	1		Synch clock should		Model w/ test	Clock advances, 		As expected
+			advance clock, move		song			notes position changes
+			notes, and move head					and the head moves
+			past moved notes.						passed other notes
+	*/
+	show("synch_clock_tick");
+	for (i = 0; i < 4; i++)
+	{
+		synch_clock_tick();
+		show_frame(test_model, base);
+	}
+
+	/* advance head test
+	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
+	2		Need to check that		Model w/		Head advances			Head advances
+			advance head works		test song
+	*/
+	show("model_advance_head");
+	show_frame(test_model, base);
+	for (i = 0; i < 5; i++)
+	{
+		model_advance_head(test_model);
+		show_frame(test_model, base);
+	}
+
+	/* test model_enable_target and model_clear_key_buff */
+	show("model_enable_target (lanes 0 & 2 lit)");
+	model_enable_target(test_model, 0);
+	model_enable_target(test_model, 2);
+	test_model->key_press_buff[0] = 1;
+	show_frame(test_model, base);
+	model_clear_key_buff(test_model);
+
+	/* cond_game_over test */
+	show("cond_game_over");
+	test_model = reset_all();
+	for (i = 0; i < 595; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 595; i < 615; i++)
+	{
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		cond_game_over();
+		show_frame(test_model, base);
+	}
+
+	/* cond_game_over (enjoyment = 10) test
+	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
+	3		Checks that cond		Model w/ test	cond_game_over		as expected
+			is_game_over returns	song			returns 1 when
+			1 when enjoyment						enjoyment goes below
+			goes below 1.							0
+	*/
+	show("cond_game_over (enjoyment = 10)");
+	test_model = reset_all();
+	test_model->meter.enjoyment = 10;
+	for (i = 0; i < 595; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 595; i < 615; i++)
+	{
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		cond_game_over();
+		show_frame(test_model, base);
+	}
+
+	/* cond_is_song_over test
+	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
+	4		check is_song_over		see above		is_song_over			is_song_over
+			returns 1 when							returns 1 when			returns 1 when
+			head advances past						head advances past		head advances past
+			or to song length						or to song length		or to song length
+	*/
+	show("cond_is_song_over (You Win screen)");
+	test_model = reset_all();
+	for (i = 0; i < 595; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 595; i < 615; i++)
+	{
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		test_model->meter.enjoyment = 64;
+		cond_game_over();
+		show_frame(test_model, base);
+	}
+
+	/* testing asynch_key_hit (pitch 0) */
+	show("asynch_key_hit (pitch 0 - 'a')");
+	test_model = reset_all();
+	for (i = 0; i < 560; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 560; i < 615; i++)
+	{
+		test_model->meter.enjoyment = 64;
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		asynch_key_hit(test_model, 'a');
+		cond_key_buffer();
+		if (i % RENDER_EVERY == 0)
+			show_frame(test_model, base);
+	}
+
+	/* asynch_key_hit (pitch 1) test
+	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
+	6		checks that the			as above		's' applies hits		as expected
+			matching key hits						inside the hit
+			notes and other							window; other keys
+			keys apply a miss						apply misses
+			in asynch_key_hit
+	*/
+	show("asynch_key_hit (pitch 1 - 's')");
+	test_model = reset_all();
+	for (i = 0; i < 560; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 560; i < 615; i++)
+	{
+		test_model->meter.enjoyment = 64;
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		asynch_key_hit(test_model, 's');
+		cond_key_buffer();
+		if (i % RENDER_EVERY == 0)
+			show_frame(test_model, base);
+	}
+
+	/* asynch_key_hit (pitch 2) test */
+	show("asynch_key_hit (pitch 2 - 'd')");
+	test_model = reset_all();
+	for (i = 0; i < 560; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 560; i < 615; i++)
+	{
+		test_model->meter.enjoyment = 64;
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		asynch_key_hit(test_model, 'd');
+		cond_key_buffer();
+		if (i % RENDER_EVERY == 0)
+			show_frame(test_model, base);
+	}
+
+	/* asynch_key_hit (pitch 3) test */
+	show("asynch_key_hit (pitch 3 - 'f')");
+	test_model = reset_all();
+	for (i = 0; i < 560; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 560; i < 615; i++)
+	{
+		test_model->meter.enjoyment = 64;
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		asynch_key_hit(test_model, 'f');
+		cond_key_buffer();
+		if (i % RENDER_EVERY == 0)
+			show_frame(test_model, base);
+	}
+
+	/* asynch_apply_hit test
+	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
+	7		checks that				as above		it works				it does
+			asynch_applies_hit
+			works and increases
+			enjoyment
+	*/
+	show("asynch_apply_hit (meter filling & score/multiplier)");
+	test_model = reset_all();
+	for (i = 0; i < 560; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 560; i < 615; i++)
+	{
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		if (test_model->head < test_model->note_count)
+		{
+			hit = note_is_hit(&test_model->notes[test_model->head], test_model->game_clock, KEY_F);
+			if (hit)
+			{
+				meter_apply_hit(&test_model->meter);
+				model_advance_head(test_model);
+				show_frame(test_model, base);
+			}
+		}
+	}
+
+	/* asynch_apply_miss test
+	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
+	8		checks that				as above		enjoyment goes to 0		as expected
+			asynch apply miss
+			drains enjoyment
+	*/
+	show("asynch_apply_miss (meter draining then hitting)");
+	test_model = reset_all();
+	for (i = 0; i < 560; i++)
+	{
+		synch_clock_tick();
+	}
+	for (i = 560; i < 568; i++)
+	{
+		synch_clock_tick();
+		if (test_model->head < test_model->note_count &&
+			!note_is_hit(&test_model->notes[test_model->head], test_model->game_clock, KEY_F))
+		{
+			meter_apply_miss(&test_model->meter);
+			show_frame(test_model, base);
+		}
+	}
+	for (i = 568; i < 615; i++)
+	{
+		synch_clock_tick();
+		old_ssp = Super(0);
+		cond_misses();
+		Super(old_ssp);
+		if (test_model->head < test_model->note_count)
+		{
+			hit = note_is_hit(&test_model->notes[test_model->head], test_model->game_clock, KEY_F);
+			if (hit)
+			{
+				meter_apply_hit(&test_model->meter);
+				model_advance_head(test_model);
+				show_frame(test_model, base);
+			}
+		}
+	}
+
+	old_ssp = Super(0);
+	stop_sound();
+	Super(old_ssp);
 	return 0;
 }
 
@@ -77,7 +339,23 @@ void show(const char *title)
 {
 	printf("Press any key to proceed with %s test\n", title);
 	fflush(stdout);
-	Cnecin();
+	Cconin();
+}
+
+/*------ Function: reset_all ------
+PURPOSE: Re-initializes the model, event handlers, and renderer static state for a fresh test.
+
+INPUT: None
+
+OUTPUT: Pointer to initialized Model
+*/
+Model *reset_all(void)
+{
+	Model *model = model_init(test_song, TEST_SONG_LEN);
+	cond_init(model);
+	synch_init(model);
+	render_init(model);
+	return model;
 }
 
 /*------ Function: show_frame ------
@@ -89,270 +367,14 @@ OUTPUT: N/A
 */
 void show_frame(Model *model, UINT32 *base)
 {
+	long exit_ssp = Super(0);
+	stop_sound();
+	Super(exit_ssp);
+
 	model->new_bg = 1;
 	model->meter.dirty = 1;
-	render(base, 0, model);
-	Cnecin();
+	model->meter.dirty_sco = 1;
+	render(base, 0);
+	Cconin();
 	clear_screen(base);
-}
-
-/*------ Function: tick_and_show ------
-PURPOSE: Runs a number of clock ticks, rendering a frame every step ticks.
-
-INPUT: pointer to Model, UINT32 pointer to frame buffer, ticks (total ticks to run), step (ticks between renders, 1 = every tick)
-
-OUTPUT: N/A
-*/
-void tick_and_show(Model *model, UINT32 *base, UINT16 ticks, UINT16 step)
-{
-	UINT16 i;
-
-	for (i = 1; i <= ticks; i++)
-	{
-		synch_clock_tick(model, i);
-		if (i % step == 0)
-		{
-			show_frame(model, base);
-		}
-	}
-}
-
-/*------ Function: skip_ticks ------
-PURPOSE: Runs clock ticks without rendering, to move notes near the hit line.
-
-INPUT: pointer to Model, ticks to run
-
-OUTPUT: N/A
-*/
-void skip_ticks(Model *model, UINT16 ticks)
-{
-	UINT16 i;
-
-	for (i = 0; i < ticks; i++)
-	{
-		synch_clock_tick(model, i);
-	}
-}
-
-/*------ Function: apply_hits_and_show ------
-PURPOSE: Through the hit windows, applies a hit whenever any lane is hittable and renders the result, so the meter is seen filling.
-
-INPUT: pointer to Model, UINT32 pointer to frame buffer
-
-OUTPUT: N/A
-*/
-void apply_hits_and_show(Model *model, UINT32 *base)
-{
-	UINT16 i;
-	UINT8 hit;
-
-	for (i = 568; i < 620; i++)
-	{
-		synch_clock_tick(model, i);
-		cond_check_misses(model);
-		if (model->head < model->note_count)
-		{
-			hit = note_is_hit(&model->notes[model->head], model->game_clock, model->last_interval, KEY_F);
-			if (hit)
-			{
-				meter_apply_hit(&model->meter);
-				model_advance_head(model);
-				show_frame(model, base);
-			}
-		}
-	}
-}
-
-/*------ Function: test_init ------
-PURPOSE: Renders the model straight after model_init (notes not yet on screen).
-
-TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
-
-1		Check to see if the		Empty Model		Empty Model rendered	as expected
-		initialized model						to screen
-		will render to
-		screen.
-
-INPUT: pointer to Model, UINT32 pointer to frame buffer
-
-OUTPUT: N/A
-*/
-void test_init(Model *model, UINT32 *base)
-{
-	show("model_init");
-	model_init(model, test_song, TEST_SONG_LEN, 1);
-	show_frame(model, base);
-}
-
-/*------ Function: test_clock_tick ------
-PURPOSE: Renders the model after each of 4 clock ticks (notes entering from the right).
-
-TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
-2		Checks to see that		Model that 		Some notes should		Notes move on screen edge.
-		advancing game clock	ticks 4 times	move on screen edge
-		correctly renders
-		the changing of the
-		game state + clips
-		correctly
-INPUT: pointer to Model, UINT32 pointer to frame buffer
-
-OUTPUT: N/A
-*/
-void test_clock_tick(Model *model, UINT32 *base)
-{
-	show("synch_clock_tick");
-	tick_and_show(model, base, 4, 1);
-}
-
-/*------ Function: test_advance_head ------
-PURPOSE: Renders the model after each of 5 head advances; one fewer note is drawn each time, and advancing past the last note must not draw anything extra.
-
-TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
-3		Checks that 			Model with		Notes should 			Notes disappear
-		advance_head() 			our test song	disappear
-		correctly drops note
-		from game state
-
-INPUT: pointer to Model, UINT32 pointer to frame buffer
-
-OUTPUT: N/A
-*/
-void test_advance_head(Model *model, UINT32 *base)
-{
-	UINT8 i;
-
-	show("model_advance_head");
-	show_frame(model, base);
-	for (i = 0; i < 5; i++)
-	{
-		model_advance_head(model);
-		show_frame(model, base);
-	}
-}
-
-/*------ Function: test_game_over ------
-PURPOSE: Lets every note be missed, rendering each tick, so the meter is seen draining from the given starting enjoyment.
-
-TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
-4		Want to check that		Model with		Enjoyment meter		 	Enjoyment meter drains properly.
-		enjoyment meter			our song		should drain
-		drains correctly
-		on missed notes
-
-
-INPUT: pointer to Model, UINT32 pointer to frame buffer, starting enjoyment, title of the test to print
-
-OUTPUT: N/A
-*/
-void test_game_over(Model *model, UINT32 *base, INT8 enjoyment, const char *title)
-{
-	int i;
-	show(title);
-	model_init(model, test_song, TEST_SONG_LEN, 1);
-	model->meter.enjoyment = enjoyment;
-	for(i=595;i<620;i++) {
-		synch_clock_tick(model, i);
-		cond_check_misses(model);
-		show_frame(model, base);
-	}
-}
-
-/*------ Function: test_hit ------
-PURPOSE: Renders notes passing through the hit window for one pitch lane, every 5 ticks, with the meter held full.
-
-INPUT: pointer to Model, UINT32 pointer to frame buffer, key being pressed
-
-TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
-5		Checking that notes		Model with		Notes get hit and		Notes get hit and
-		can be hit in their		our test song	disappear off screen	disappear off screen
-		hit windows
-
-OUTPUT: N/A
-*/
-void test_hit(Model *model, UINT32 *base, char key)
-{
-	UINT16 i;
-
-	show("asynch_key_hit");
-	model_init(model, test_song, TEST_SONG_LEN, 1);
-	for (i = 560; i < 620; i++)
-	{
-		model->meter.enjoyment = ENJOYMENT_MAX;
-		synch_clock_tick(model, i);
-		asynch_key_hit(model, key);
-		cond_check_key_buffer(model);
-		cond_check_misses(model);
-		if (i % 5 == 0)
-		{
-			show_frame(model, base);
-		}
-	}
-}
-
-/*------ Function: test_apply_hit ------
-PURPOSE: Applies a hit whenever any lane is hittable and renders the result, so the meter is seen filling.
-
-TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
-6		Checking to see that	Model with		Notes disappear and		Notes disappear and
-		hitting the note and	our test song	meter fills.			meter fills.
-		calling the apply_hit
-		function correctly
-		fills the meter and that
-		the rendering of the
-		meter being filled is
-		handled correctly by the
-		render_enjoyment function.
-INPUT: pointer to Model, UINT32 pointer to frame buffer
-
-OUTPUT: N/A
-*/
-void test_apply_hit(Model *model, UINT32 *base)
-{
-	show("asynch_apply_hit");
-	model_init(model, test_song, TEST_SONG_LEN, 1);
-	skip_ticks(model, 568);
-	apply_hits_and_show(model, base);
-}
-
-/*------ Function: test_apply_miss ------
-PURPOSE: Applies misses while the pitch 3 lane is not hittable, rendering each one so the meter is seen draining, then applies hits as above.
-
-TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
-7		Checking that			Model with		Enjoyment meter			Enjoyment meter once reaching 0
-		once meter is drained	our song		stays at 0 once			stays at 0 even when notes are being hit.
-		it cannot "refill"						it reaches 0, even
-		so that one cannot						when notes get hit
-		go below the losing
-		threshold and then
-		go back up over it.
-		Say in the case where
-		someone had like,
-		20 enjoyment, missed on
-		lane 0, going to 0 then
-		hit on lane 1 and goes
-		to 2 enjoyment before
-		game checks the game
-		over state.
-
-INPUT: pointer to Model, UINT32 pointer to frame buffer
-
-OUTPUT: N/A
-*/
-void test_apply_miss(Model *model, UINT32 *base)
-{
-	UINT16 i;
-
-	show("asynch_apply_miss");
-	model_init(model, test_song, TEST_SONG_LEN, 1);
-	for (i = 560; i < 568; i++)
-	{
-		synch_clock_tick(model, i);
-		if (model->head < model->note_count &&
-		    !note_is_hit(&model->notes[model->head], model->game_clock, model->last_interval, KEY_F))
-		{
-			meter_apply_miss(&model->meter);
-			show_frame(model, base);
-		}
-	}
-	apply_hits_and_show(model, base);
 }

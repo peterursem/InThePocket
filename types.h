@@ -32,4 +32,6 @@ typedef signed long INT32;
 
 typedef signed char bool;
 
+typedef void (*Vector)();
+
 #endif

@@ -51,9 +51,9 @@ void test_fx_miss()
     UINT16 tone;
     long exit;
 
+    exit = Super(0);
     fx_miss();
 
-    exit = Super(0);
     read_psg(4, &fine);
     read_psg(5, &coarse);
     read_psg(7, &mixer);
@@ -93,18 +93,22 @@ void test_miss_end()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	4		miss should stop		fx_miss(),		reg 10 = 0,				as expected
-			after 15 frames			update_fx(15)	reg 7 bits 2 and 5
+			after 15 frames			fx_update(15)	reg 7 bits 2 and 5
 													set
 	*/
 
     UINT8 mixer = 0;
     UINT8 volume = 0;
+    UINT8 i = 0;
     long exit;
 
-    fx_miss();
-    update_fx(15);
-
     exit = Super(0);
+    fx_miss();
+
+    for (i = 0; i < 15; i++)
+        fx_update();
+
+    
     read_psg(7, &mixer);
     read_psg(10, &volume);
     Super(exit);
@@ -187,18 +191,21 @@ void test_press_end()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	8		press should stop		fx_press(),		reg 10 = 0,				as expected
-			after 15 frames			update_fx(15)	reg 7 bits 2 and 5
+			after 15 frames			fx_update(15)	reg 7 bits 2 and 5
 													set
 	*/
 
     UINT8 mixer = 0;
     UINT8 volume = 0;
+    UINT8 i;
     long exit;
 
     fx_press();
-    update_fx(15);
 
     exit = Super(0);
+    for (i = 0; i < 15; i++)
+        fx_update();
+
     read_psg(7, &mixer);
     read_psg(10, &volume);
     Super(exit);
@@ -232,23 +239,27 @@ void test_fx_multi()
     UINT8 coarse = 0;
     UINT8 env = 0;
     UINT8 shape = 0;
+    UINT8 i;
     long exit;
+
+    exit = Super(0);
 
     fx_multi();
 
-    exit = Super(0);
     read_psg(4, &fine);
     read_psg(5, &coarse);
     read_psg(12, &env);
     read_psg(13, &shape);
-    Super(exit);
 
     if (fine == 0xD6 && coarse == 0 && env == 0x04 && shape == 0x9)
         printf("fx_multi starts on C5: pass\r\n");
     else
         printf("fx_multi starts on C5: FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
+    
+    Super(exit);
     fflush(stdout);
 }
 
@@ -264,34 +275,34 @@ void test_multi_notes()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	10		second note at 25		fx_multi(),		reg 4 = 0xAA (E5)		as expected
-			frames left				update_fx(5)
-	11		third note at 20		update_fx(5)	reg 4 = 0x8F (G5)		as expected
+			frames left				fx_update(5)
+	11		third note at 20		fx_update(5)	reg 4 = 0x8F (G5)		as expected
 			frames left
-	12		last note at 10			update_fx(10)	reg 4 = 0x6B (C6)		as expected
+	12		last note at 10			fx_update(10)	reg 4 = 0x6B (C6)		as expected
 			frames left
 	*/
 
     UINT8 n2 = 0;
     UINT8 n3 = 0;
     UINT8 n4 = 0;
+    UINT8 i;
     long exit;
+
+    exit = Super(0);
 
     fx_multi();
 
-    update_fx(5);
-    exit = Super(0);
+    for (i = 0; i < 5; i++)
+        fx_update();
     read_psg(4, &n2);
-    Super(exit);
 
-    update_fx(5);
-    exit = Super(0);
+    for (i = 0; i < 5; i++)
+        fx_update();
     read_psg(4, &n3);
-    Super(exit);
 
-    update_fx(10);
-    exit = Super(0);
+    for (i = 0; i < 10; i++)
+        fx_update();
     read_psg(4, &n4);
-    Super(exit);
 
     if (n2 == 0xAA)
         printf("fx_multi note 2 (E5): pass\r\n");
@@ -308,7 +319,11 @@ void test_multi_notes()
     else
         printf("fx_multi note 4 (C6): FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
+
+    Super(exit);
+
     fflush(stdout);
 }
 
@@ -324,18 +339,20 @@ void test_multi_end()
 	/*
 	TEST #	REASON					TEST DATA		EXPECTED RESULT			ACTUAL RESULT
 	13		multi should stop		fx_multi(),		reg 10 = 0,				as expected
-			after 30 frames			update_fx(30)	reg 7 bits 2 and 5
+			after 30 frames			fx_update(30)	reg 7 bits 2 and 5
 													set
 	*/
 
     UINT8 mixer = 0;
     UINT8 volume = 0;
+    UINT8 i;
     long exit;
 
-    fx_multi();
-    update_fx(30);
-
     exit = Super(0);
+    fx_multi();
+    for (i = 0; i < 30; i++)
+        fx_update();
+
     read_psg(7, &mixer);
     read_psg(10, &volume);
     Super(exit);
@@ -370,27 +387,33 @@ void test_priority()
     UINT8 mixer = 0;
     UINT8 shape = 0;
     UINT8 fine = 0;
+    UINT8 i;
     long exit;
 
+    exit = Super(0);
     fx_multi();
+    Super(exit);
     fx_press();
+
     exit = Super(0);
     read_psg(7, &mixer);
     read_psg(13, &shape);
-    Super(exit);
 
     if (shape == 0x9 && (mixer & 0x04) == 0)
         printf("fx_press ignored during multi: pass\r\n");
     else
         printf("fx_press ignored during multi: FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
+
+    Super(exit);
     fx_press();
-    fx_miss();
     exit = Super(0);
+    fx_miss();
+
     read_psg(7, &mixer);
     read_psg(13, &shape);
-    Super(exit);
 
     if (shape == 0xA && (mixer & 0x04) == 0)
         printf("fx_miss overrides press: pass\r\n");
@@ -398,17 +421,19 @@ void test_priority()
         printf("fx_miss overrides press: FAIL\r\n");
 
     fx_multi();
-    exit = Super(0);
     read_psg(4, &fine);
     read_psg(13, &shape);
-    Super(exit);
 
     if (fine == 0xD6 && shape == 0x9)
         printf("fx_multi overrides miss: pass\r\n");
     else
         printf("fx_multi overrides miss: FAIL\r\n");
 
-    update_fx(30);
+    for (i = 0; i < 30; i++)
+        fx_update();
+
+    Super(exit);
+
     fflush(stdout);
 }
 
@@ -422,10 +447,13 @@ OUTPUT: N/A
 void sync_fx(int syncs)
 {
     int i;
+    long exit;
     for (i = 0; i < syncs; i++)
     {
         Vsync();
-        update_fx(1);
+        exit = Super(0);
+        fx_update();
+        Super(exit);
     }
 }
 
@@ -448,6 +476,8 @@ int main()
 			like a level up							arpeggio
 	*/
 
+    long exit;
+
     test_fx_miss();
     test_miss_end();
     test_fx_press();
@@ -459,7 +489,9 @@ int main()
 
     printf("Press a key to hear the miss effect\r\n");
     Cnecin();
+    exit = Super(0);
     fx_miss();
+    Super(exit);
     sync_fx(70);
 
     printf("Press a key to hear the press effect\r\n");
@@ -469,7 +501,10 @@ int main()
 
     printf("Press a key to hear the multiplier effect\r\n");
     Cnecin();
+
+    exit = Super(0);
     fx_multi();
+    Super(exit);
     sync_fx(70);
 
     printf("Press a key to exit\r\n");

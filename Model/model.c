@@ -19,47 +19,50 @@
 #include "model.h"
 #include "../system/system.h"
 
+static Model gameModel;
+
 /* ==== Function: model_init ====
 PURPOSE: Initializes Model.  Assumes that notes are ordered by spawn time. Songs over 512 notes are truncated.
 
-INPUT: Takes Model, the song array, and the amount of notes as parameters.
+INPUT: Takes the song array, and the amount of notes as parameters.
 
-OUTPUT: N/A
+OUTPUT: Model (Model *) Pointer to the new game model.
 */
-void model_init(Model *model, const Note *arr, UINT16 notes_amt, UINT32 time_now)
+Model *model_init(const Note *arr, UINT16 notes_amt)
 {
 	UINT32 i;
 
-	model->new_bg = 2; /* Render background on both framebuffers */
+	gameModel.new_bg = 2; /* Render background on both framebuffers */
 
 	/* Clip note amount down to max if it is larger */
-	model->note_count = (notes_amt > MAX_NOTES) ? MAX_NOTES : notes_amt;
+	gameModel.note_count = (notes_amt > MAX_NOTES) ? MAX_NOTES : notes_amt;
 
-	model->head = 0; /* Start at note 0 */
-	model->quit_request_buff=0;
+	gameModel.head = 0; /* Start at note 0 */
+	gameModel.quit_request_buff=0;
 	
-	model_clear_key_buff(model);
+	model_clear_key_buff(&gameModel);
 
 	/* Initialize all notes */
-	for (i = 0; i < model->note_count; i++)
+	for (i = 0; i < gameModel.note_count; i++)
 	{
 		Note *next_neighbour = 0;
-		if ((i < (model->note_count - 1)) && (arr[i].time == arr[i+1].time))
-			next_neighbour = &model->notes[i+1];
+		if ((i < (gameModel.note_count - 1)) && (arr[i].time == arr[i+1].time))
+			next_neighbour = &gameModel.notes[i+1];
 		
-		note_init(&model->notes[i], arr[i].time, arr[i].pitch, arr[i].duration, next_neighbour);
+		note_init(&gameModel.notes[i], arr[i].time, arr[i].pitch, arr[i].duration, next_neighbour);
 	}
 
 	/* Initialize targets */
 	for (i = 0; i < TARGET_COUNT; i++)
-		model->targets[i] = false;
+		gameModel.targets[i] = false;
 
 	/* Initialize clocks */
-	model->game_clock = 0; /* Game clock */
-	model->start_time = time_now; /* Realtime clock */
+	gameModel.game_clock = 0; /* Game clock */
 
 	/* Initialize meter */
-	meter_init(&model->meter);
+	meter_init(&gameModel.meter);
+
+	return &gameModel;
 }
 
 /* ==== Function: model_next_disp_note ====
@@ -108,4 +111,17 @@ void model_clear_key_buff(Model *model){
 	for(i=0; i<TARGET_COUNT; i++){
 		model->key_press_buff[i]=0;
 	}
+}
+
+/* ==== Function: model_enable_target ====
+PURPOSE: Enable one of the targets in a model object.
+
+INPUT: Pointer to Model
+
+OUTPUT: N/A
+*/
+
+void model_enable_target(Model *model, UINT8 target)
+{
+	model->targets[target] = 1;
 }
