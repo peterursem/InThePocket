@@ -11,12 +11,15 @@
 	In the Pocket - Checkpoint 5
 	Due: Dec 8, 2026
 
-	Header file for the ISR vector functions. The functions are defined in isr.s.
+	Header file for the VBL ISR vector functions. The functions are defined in vbl.s.
 
-	system/isr.h
+	system/isr/vbl.h
 */
 
-#include "../types.h"
+#ifndef VBL_H
+#define VBL_H
+
+#include "../../types.h"
 
 extern bool request_rend;
 
@@ -40,12 +43,4 @@ OUTPUT: N/A
 */
 void isr_vbreq();
 
-/*	==== UINT8 set_ipl(UINT8 level) ====
-
-PURPOSE: Request a frame render for every VBL
-
-INPUT: level (UINT8) The interrupt mask level
-
-OUTPUT: The last interrupt mask level
-*/
-UINT8 set_ipl(UINT8 level);
+#endif
