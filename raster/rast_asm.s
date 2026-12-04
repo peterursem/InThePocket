@@ -1456,21 +1456,3 @@ pst_end:
 		even
 zeros:		ds.l		13
 ones:		dcb.l		13,-1
-
-
-; ==== UINT16 *get_video_base(); ====
-; PURPOSE: Gets memory address of buffer for monitor
-; INPUT: N/A
-; OUTPUT: Pointer to memory location of screen
-	xdef	_get_video_base
-
-vid_base_hi	equ	$FFFF8201
-vid_base_mid	equ	$FFFF8203
-
-_get_video_base:
-	clr.l	d0
-	move.b	vid_base_hi,d0
-	lsl.l	#8,d0
-	move.b	vid_base_mid,d0
-	lsl.l	#8,d0
-	rts

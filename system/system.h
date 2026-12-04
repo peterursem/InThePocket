@@ -23,6 +23,18 @@
 
 PURPOSE: Get the physical base address of the current screen buffer
 
+NOTE: RUN IN SUPER
+
+INPUT: N/A
+
+OUTPUT: (UINT32 *) Pointer to the screen buffer base
+*/
+UINT32 *asm_physbase();
+
+/* ==== Function: get_pbase ====
+
+PURPOSE: Get the physical base address of the current screen buffer
+
 INPUT: N/A
 
 OUTPUT: (UINT32 *) Pointer to the screen buffer base
@@ -38,6 +50,18 @@ INPUT: N/A
 OUTPUT: (UINT32 *) Pointer to the second framebuffer base
 */
 UINT32 *buff_256();
+
+/* ==== Function: asm_set_screen ====
+
+PURPOSE: Set a new physical base address for the front frame buffer
+
+NOTE: RUN IN SUPER
+
+INPUT: base (UINT32 *) Pointer to the new front buffer base
+
+OUTPUT: N/A
+*/
+void asm_set_screen(UINT32 *base);
 
 /* ==== Function: set_screen ====
 

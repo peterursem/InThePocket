@@ -1,7 +1,7 @@
 # ==== Keywords ====
 
 game: pocket.tos
-tests: model render raster input music sound effects
+tests: model render raster input music sound effects vbase
 model: tstmodel.tos
 render: tstrend.tos
 raster: tstrast.tos
@@ -197,8 +197,8 @@ build\test_str.o: raster\tests\test_str.c raster\tests\tests.h raster\raster.h
 	cc68x -g -c raster\tests\test_str.c -o build\test_str.o
 
 # ==== VIDEO BASE TEST ====
-tstvbase.tos: $(RASTER) build\tstvbase.o
-	cc68x -g $(RASTER) build\tstvbase.o -o tstvbase.tos
+tstvbase.tos: $(SYSTEM) $(MUSIC) $(SOUND) $(EVENTS) $(MODEL) build\tstvbase.o
+	cc68x -g $(SYSTEM) $(MUSIC) $(SOUND) $(EVENTS) $(MODEL) build\tstvbase.o -o tstvbase.tos
 
-build\tstvbase.o: raster\tstvbase.c raster\raster.h
-	cc68x -g -c raster\tstvbase.c -o build\tstvbase.o
+build\tstvbase.o: system\tstvbase.c system\system.h
+	cc68x -g -c system\tstvbase.c -o build\tstvbase.o
