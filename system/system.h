@@ -83,3 +83,13 @@ INPUT:	num (int) The vector number in the table to modify
 OUTPUT: (Vector) Previous vector at num in the table
 */
 Vector install_vector(int num, Vector vector);
+
+/*	==== UINT8 set_ipl(UINT8 level) ====
+
+PURPOSE: Request a frame render for every VBL
+
+INPUT: level (UINT8) The interrupt mask level
+
+OUTPUT: The last interrupt mask level
+*/
+UINT8 set_ipl(UINT8 level);

@@ -13,7 +13,7 @@ effects: fx.tos
 
 # ==== SYSTEM CALLS ====
 # No ext dependencies
-SYSTEM =	build\system.o build\input.o system\sys_asm.o system\isr\ipl.o
+SYSTEM =	build\system.o build\input.o system\sys_asm.o
 
 build\system.o: system\system.c system\system.h
 	cc68x -g -c system\system.c -o build\system.o
@@ -21,14 +21,14 @@ build\system.o: system\system.c system\system.h
 build\input.o: system\input.c system\input.h
 	cc68x -g -c system\input.c -o build\input.o
 
-system\isr\ipl.o: system\isr\ipl.s system\isr\ipl.h
-	gen -D -L2 system\isr\ipl.s
-
-system\isr\vbl.o: system\isr\vbl.s system\isr\vbl.h
-	gen -D -L2 system\isr\vbl.s
-
 system\sys_asm.o: system\sys_asm.s system\system.h
 	gen -D -L2 system\sys_asm.s
+
+# ==== ISRs ====
+# Depends on events, sound, music, and system
+ISR =	system\isr\vbl.o
+system\isr\vbl.o: system\isr\vbl.s system\isr\vbl.h $(EVENTS) $(MUSIC) $(SOUND) $(SYSTEM)
+	gen -D -L2 system\isr\vbl.s
 
 # ==== BITMAPS ====
 # No ext dependencies
@@ -109,7 +109,7 @@ build\render.o: render\render.c render\render.h $(RASTER) $(BITMAPS) $(MODEL) ty
 # Depends on system/isr/ipl
 SOUND =	build\psg.o sound\psg_asm.o build\effects.o
 
-build\psg.o: sound\psg.c sound\psg.h system\isr\ipl.o
+build\psg.o: sound\psg.c sound\psg.h $(SYSTEM)
 	cc68x -g -c sound\psg.c -o build\psg.o
 
 sound\psg_asm.o: sound\psg_asm.s sound\psg.h
@@ -131,8 +131,8 @@ build\track.o: sound\track.c sound\track.h types.h
 # ==== GAME MODULE ====
 # Builds all objects (except tests)
 
-pocket.tos: build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
-	cc68x -g build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o -o pocket.tos
+pocket.tos: build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) $(ISR)
+	cc68x -g build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) $(ISR) -o pocket.tos
 
 build\pocket.o: pocket.c
 	cc68x -g -c pocket.c -o build\pocket.o
