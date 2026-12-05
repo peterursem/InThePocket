@@ -8,7 +8,7 @@
 ;	Steve Kalmar
 
 ;	In the Pocket - Checkpoint 5
-;	Due: Dec 8, 2026
+;	Due: Dec 9, 2026
 ;	system/isr/vbl.s
 
 ;	Status:
@@ -38,7 +38,7 @@
 		xdef	_isr_vbl
 		xdef	_request_rend
 _isr_vbl:
-		movem.l	d0-1/a0-1,-(sp)
+		movem.l	d0-2/a0-2,-(sp)
 	; Update sound (Always 1 tick between)
 		jsr	_music_step
 		jsr	_fx_update
@@ -49,7 +49,7 @@ _isr_vbl:
 		jsr	_cond_game_over
 	; Render Req = 1
 		move.b	#1,_request_rend
-		movem.l	(sp)+,d0-1/a0-1
+		movem.l	(sp)+,d0-2/a0-2
 		rte
 
 ; ==== void isr_vbreq() ====
