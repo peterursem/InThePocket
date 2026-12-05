@@ -16,16 +16,23 @@
 */
 
 #include <stdio.h>
+#include <osbind.h>
 #include "input.h"
 
 int main(void)
 {
-    while(!has_input)
-        ;
-    printf("Input ascii: %c\n", get_ascii_input());
+	input_init();
 
-	while(!has_input)
-        ;
-    printf("Input scan: %d\n", get_scan_input());
+	while(!has_input())
+    {
+		INT16 x, y;
+		mse_pos(&x, &y);
+		printf("Mse X: %3d, Y: %3d \r", x, y);
+		fflush(stdout);
+		Vsync();
+	}
+    printf("\nInput scan: %d\n", get_input());
+
+	input_clean();
     return 0;
 }

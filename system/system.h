@@ -17,6 +17,9 @@
 	system/system.h
 */
 
+#ifndef SYSTEM_H
+#define SYSTEM_H
+
 #include "../types.h"
 
 /* ==== Function: get_pbase ====
@@ -83,3 +86,35 @@ INPUT:	num (int) The vector number in the table to modify
 OUTPUT: (Vector) Previous vector at num in the table
 */
 Vector install_vector(int num, Vector vector);
+
+/*	==== UINT8 set_ipl(UINT8 level) ====
+
+PURPOSE: Request a frame render for every VBL
+
+INPUT: level (UINT8) The interrupt mask level
+
+OUTPUT: The last interrupt mask level
+*/
+UINT8 set_ipl(UINT8 level);
+
+/*	==== UINT8 disable_midi() ====
+
+PURPOSE: Disable MIDI IRQs
+
+INPUT: None
+
+OUTPUT: None
+*/
+void disable_midi();
+
+/*	==== UINT8 enable_midi() ====
+
+PURPOSE: Enable MIDI IRQs
+
+INPUT: None
+
+OUTPUT: None
+*/
+void enable_midi();
+
+#endif

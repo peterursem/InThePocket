@@ -8,7 +8,7 @@
 ;	Steve Kalmar
 
 ;	In the Pocket - Checkpoint 5
-;	Due: Dec 8, 2026
+;	Due: Dec 9, 2026
 ;	system/sys_asm.s
 
 ;	Status:
@@ -56,4 +56,46 @@ _asm_set_screen:
 		movep.w		d0,0(a0)	; Write high byte to $FFFF8201, mid byte to $FFFF8203
 
 		move.w		d1,sr		; Restore previous SR
+		rts
+
+; ==== UINT8 set_ipl(UINT8 level) ====
+; PURPOSE: Request a frame render for every VBL
+; INPUT: level (UINT8) The interrupt mask level
+; OUTPUT: The last interrupt mask level
+		xdef	_set_ipl
+
+ipl_new		equ		4
+_set_ipl:
+		move.w		sr,d0		; d0 = old SR
+		movea.w		d0,a0		; Save old SR in a0
+
+		andi.w		#$F8FF,d0	; Clear copy IPL bits (8-10)
+		move.w		ipl_new(sp),d1	; Read new IPL mask #
+		lsl.w		#8,d1		; Shift mask # into bits 8-10
+		andi.w		#$0700,d1	; Clamp to bits 8-10
+		or.w		d1,d0		; Apply mask to copy
+		move.w		d0,sr		; Update SR
+
+		move.w		a0,d0		; restore old SR into d0
+		lsr.w		#8,d0		; Shift to bits 0-2
+		andi.w		#$0007,d0	; return old IPL (0-7)
+		rts
+
+MIDI_CTRL	equ     	$FFFC04			; MIDI 6850 status/control register
+; ==== void disable_midi() ====
+; PURPOSE: Run disable MIDI IRQs
+; INPUT: None
+; OUTPUT: None
+		xdef		_disable_midi
+_disable_midi:
+		bclr.b		#7,MIDI_CTRL		; Disable MIDI IRQ 
+		rts
+
+; ==== void enable_midi() ====
+; PURPOSE: Run enable MIDI IRQs
+; INPUT: None
+; OUTPUT: None
+		xdef		_enable_midi
+_enable_midi:
+		bset.b		#7,MIDI_CTRL		; Disable MIDI IRQ 
 		rts

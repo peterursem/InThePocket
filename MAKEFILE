@@ -13,7 +13,7 @@ effects: fx.tos
 
 # ==== SYSTEM CALLS ====
 # No ext dependencies
-SYSTEM =	build\system.o build\input.o system\isr.o system\sys_asm.o
+SYSTEM =	build\system.o build\input.o system\isr\ikbd.o system\sys_asm.o
 
 build\system.o: system\system.c system\system.h
 	cc68x -g -c system\system.c -o build\system.o
@@ -21,37 +21,16 @@ build\system.o: system\system.c system\system.h
 build\input.o: system\input.c system\input.h
 	cc68x -g -c system\input.c -o build\input.o
 
-system\isr.o: system\isr.s system\isr.h
-	gen -D -L2 system\isr.s
-
 system\sys_asm.o: system\sys_asm.s system\system.h
 	gen -D -L2 system\sys_asm.s
 
-# ==== MODEL OBJECTS ====
-# No ext dependencies
-MODEL =	build\model.o build\meter.o build\note.o
+# ==== ISRs ====
+# Depends on events, sound, music, and system
+system\isr\vbl.o: system\isr\vbl.s system\isr\vbl.h $(EVENTS) $(MUSIC) $(SOUND) $(SYSTEM)
+	gen -D -L2 system\isr\vbl.s
 
-build\model.o: model\model.c build\meter.o build\note.o types.h
-	cc68x -g -c model\model.c -o build\model.o
-
-build\meter.o: model\meter.c model\meter.h types.h
-	cc68x -g -c model\meter.c -o build\meter.o
-
-build\note.o: model\note.c model\note.h types.h
-	cc68x -g -c model\note.c -o build\note.o
-
-# ==== EVENT OBJECTS ====
-# Also builds model objects by default
-EVENTS =	build\asynch.o build\cond.o build\synch.o
-
-build\asynch.o: events\asynch.c events\asynch.h events\events.h build\model.o types.h
-	cc68x -g -c events\asynch.c -o build\asynch.o
-
-build\cond.o: events\cond.c events\cond.h events\events.h build\model.o types.h
-	cc68x -g -c events\cond.c -o build\cond.o
-
-build\synch.o: events\synch.c events\synch.h events\events.h build\model.o types.h
-	cc68x -g -c events\synch.c -o build\synch.o
+system\isr\ikbd.o: system\isr\ikbd.s build\input.o
+	gen -D -L2 system\isr\ikbd.s
 
 # ==== BITMAPS ====
 # No ext dependencies
@@ -65,6 +44,13 @@ bitmaps\bitmaps1.o: bitmaps\bitmaps1.s
 
 build\targets.o: bitmaps\targets.c bitmaps\bitmaps.h types.h
 	cc68x -g -c bitmaps\targets.c -o build\targets.o
+
+# ==== SONG OBJECTS ====
+# No ext dependencies
+SONG = build\song.o
+
+build\song.o: song\song.c song\song.h
+	cc68x -g -c song\song.c -o build\song.o
 
 # ==== RASTER OBJECTS ====
 # No ext dependencies
@@ -88,23 +74,44 @@ raster\fonts.o: raster\fonts.s
 raster\string.o: raster\string.s
 	gen -D -L2 raster\string.s
 
+# ==== MODEL OBJECTS ====
+# No ext dependencies
+MODEL =	build\model.o build\meter.o build\note.o
+
+build\model.o: model\model.c build\meter.o build\note.o types.h
+	cc68x -g -c model\model.c -o build\model.o
+
+build\meter.o: model\meter.c model\meter.h types.h
+	cc68x -g -c model\meter.c -o build\meter.o
+
+build\note.o: model\note.c model\note.h types.h
+	cc68x -g -c model\note.c -o build\note.o
+
+# ==== EVENT OBJECTS ====
+# Also builds model objects by default
+EVENTS =	build\asynch.o build\cond.o build\synch.o
+
+build\asynch.o: events\asynch.c events\asynch.h events\events.h $(MODEL) $(SOUND) types.h
+	cc68x -g -c events\asynch.c -o build\asynch.o
+
+build\cond.o: events\cond.c events\cond.h events\events.h $(MODEL) $(SOUND) types.h
+	cc68x -g -c events\cond.c -o build\cond.o
+
+build\synch.o: events\synch.c events\synch.h events\events.h $(MODEL) types.h
+	cc68x -g -c events\synch.c -o build\synch.o
+
 # ==== RENDER OBJECTS ====
-# Also builds raster and bitmap objects
+# Also builds model, raster, and bitmap objects
 RENDER =	build\render.o
 
-build\render.o: render\render.c render\render.h build\model.o $(RASTER) $(BITMAPS) types.h
+build\render.o: render\render.c render\render.h $(RASTER) $(BITMAPS) $(MODEL) types.h
 	cc68x -g -c render\render.c -o build\render.o
 
-# ==== SONG OBJECTS ====
-SONG = build\song.o
-
-build\song.o: song\song.c song\song.h
-	cc68x -g -c song\song.c -o build\song.o
-
 # ==== SOUND OBJECTS ====
+# Depends on system/isr/ipl
 SOUND =	build\psg.o sound\psg_asm.o build\effects.o
 
-build\psg.o: sound\psg.c sound\psg.h
+build\psg.o: sound\psg.c sound\psg.h $(SYSTEM)
 	cc68x -g -c sound\psg.c -o build\psg.o
 
 sound\psg_asm.o: sound\psg_asm.s sound\psg.h
@@ -114,19 +121,20 @@ build\effects.o: sound\effects.c sound\effects.h
 	cc68x -g -c sound\effects.c -o build\effects.o
 
 # ==== MUSIC OBJECTS ====
+# Depends on sound
 MUSIC = build\music.o build\track.o
 
-build\music.o: sound\music.c sound\music.h
+build\music.o: sound\music.c sound\music.h $(SOUND) types.h
 	cc68x -g -c sound\music.c -o build\music.o
 
-build\track.o: sound\track.c sound\track.h
+build\track.o: sound\track.c sound\track.h types.h
 	cc68x -g -c sound\track.c -o build\track.o
 
 # ==== GAME MODULE ====
 # Builds all objects (except tests)
 
-pocket.tos: build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC)
-	cc68x -g build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) -o pocket.tos
+pocket.tos: build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
+	cc68x -g build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o -o pocket.tos
 
 build\pocket.o: pocket.c
 	cc68x -g -c pocket.c -o build\pocket.o
@@ -135,39 +143,39 @@ build\pocket.o: pocket.c
 build\psgtst.o: sound\tests\psgtst.c sound\psg.h
 	cc68x -g -c sound\tests\psgtst.c -o build\psgtst.o
 
-psg.tos: $(SOUND) $(MUSIC) $(SYSTEM) $(EVENTS) $(MODEL) build\psgtst.o
-	cc68x -g build\psgtst.o $(SOUND) $(SYSTEM) $(MUSIC) $(EVENTS) $(MODEL) -o psg.tos
+psg.tos: build\psgtst.o $(SOUND) $(SYSTEM)
+	cc68x -g build\psgtst.o $(SOUND) $(SYSTEM) -o psg.tos
 
 build\musictst.o: sound\tests\musictst.c sound\music.h
 	cc68x -g -c sound\tests\musictst.c -o build\musictst.o
 
-music.tos: $(SOUND) $(MUSIC) $(SYSTEM) $(EVENTS) $(MODEL) build\musictst.o
-	cc68x -g $(SOUND) $(MUSIC) $(SYSTEM) $(EVENTS) $(MODEL) build\musictst.o -o music.tos
+music.tos: build\musictst.o $(MUSIC) $(SOUND) $(SYSTEM)
+	cc68x -g build\musictst.o $(MUSIC) $(SOUND) $(SYSTEM) -o music.tos
 
 build\fxtst.o: sound\tests\fxtst.c sound\effects.h sound\psg.h
 	cc68x -g -c sound\tests\fxtst.c -o build\fxtst.o
 
-fx.tos: $(SOUND) $(SYSTEM) build\fxtst.o
-	cc68x -g build\fxtst.o $(SOUND) $(SYSTEM) $(MUSIC) $(EVENTS) $(MODEL) -o fx.tos
+fx.tos: build\fxtst.o $(SOUND) $(SYSTEM)
+	cc68x -g build\fxtst.o $(SOUND) $(SYSTEM) -o fx.tos
 
 # ==== MODEL/EVENT TESTS ====
-tstinput.tos:  build\input.o build\tstinput.o
-	cc68x -g build\input.o build\tstinput.o -o tstinput.tos
+tstinput.tos:  build\tstinput.o $(SYSTEM)
+	cc68x -g build\tstinput.o $(SYSTEM) -o tstinput.tos
 
 build\tstinput.o: system\tstinput.c
 	cc68x -g -c system\tstinput.c -o build\tstinput.o
 
-tstmodel.tos: $(EVENTS) $(MODEL) $(SOUND) $(MUSIC) $(SYSTEM) build\tstmodel.o
-	cc68x -g $(EVENTS) $(MODEL) $(SOUND) $(MUSIC) $(SYSTEM) build\tstmodel.o -o tstmodel.tos
+tstmodel.tos: build\tstmodel.o $(MODEL) $(EVENTS) $(SOUND) $(SYSTEM)
+	cc68x -g build\tstmodel.o $(MODEL) $(EVENTS) $(SOUND) $(SYSTEM) -o tstmodel.tos
 
-build\tstmodel.o: model\tstmodel.c $(EVENTS_H) $(MODEL_H) types.h
+build\tstmodel.o: model\tstmodel.c types.h
 	cc68x -g -c model\tstmodel.c -o build\tstmodel.o
 
 # ==== RENDER TESTS ====
-tstrend.tos: build\tstrend.o build\render.o $(BITMAPS) $(EVENTS) $(MODEL) $(RASTER) $(SOUND) $(MUSIC) $(SYSTEM)
-	cc68x -g build\tstrend.o build\render.o $(BITMAPS) $(EVENTS) $(MODEL) $(RASTER) $(SOUND) $(MUSIC) $(SYSTEM) -o tstrend.tos
+tstrend.tos: build\tstrend.o $(RENDER) $(RASTER) $(BITMAPS) $(MODEL) $(EVENTS) $(SOUND) $(SYSTEM)
+	cc68x -g build\tstrend.o $(RENDER) $(RASTER) $(BITMAPS) $(MODEL) $(EVENTS) $(SOUND) $(SYSTEM) -o tstrend.tos
 
-build\tstrend.o: render\tstrend.c render\render.h raster\raster.h $(EVENTS_H) $(MODEL_H) types.h
+build\tstrend.o: render\tstrend.c render\render.h raster\raster.h types.h
 	cc68x -g -c render\tstrend.c -o build\tstrend.o
 
 # ==== RASTER TESTS ====

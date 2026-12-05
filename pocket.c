@@ -21,7 +21,7 @@
 #include "render/render.h"
 #include "system/system.h"
 #include "system/input.h"
-#include "system/isr.h"
+#include "system/isr/vbl.h"
 #include "events/events.h"
 #include "song/song.h"
 #include "sound/music.h"
@@ -29,6 +29,8 @@
 
 #define CREDIT_SCREEN_TIME 3 /* Credit screen linger time in seconds */
 #define END_SCREEN_TIME 3 /* End screen linger time in seconds */
+
+#define VBL_VEC 28
 
 void main_init_buffers(UINT32 *buffers[2]);
 void play_game(UINT32 *buffers[2], UINT8 *buffer);
@@ -45,7 +47,9 @@ int main()
 {
 	UINT32 *buffers[2];
 	UINT8 buffer = 0;
-	Vector sys_vbl = install_vector(28, isr_vbreq);
+
+	Vector sys_vbl = install_vector(VBL_VEC, isr_vbreq);
+	input_init();
 
 	main_init_buffers(buffers);
 
@@ -54,7 +58,8 @@ int main()
 	
 	set_screen(buffers[0]);
 
-	install_vector(28, sys_vbl);
+	install_vector(VBL_VEC, sys_vbl);
+	input_clean();
 
 	return 0;
 }
@@ -108,12 +113,12 @@ void play_game(UINT32 *buffers[2], UINT8 *buffer)
 	synch_init(model);
 	render_init(model);
 
-	old_vbl = install_vector(28, isr_vbl);
+	old_vbl = install_vector(VBL_VEC, isr_vbl);
 
 	while (!model->quit_request_buff)
 	{
 		if (has_input())
-			asynch_key_hit(model, get_scan_input());
+			asynch_key_hit(model, get_input());
 			
 		if (request_rend)
 		{
@@ -125,7 +130,7 @@ void play_game(UINT32 *buffers[2], UINT8 *buffer)
 		}
 	}
 
-	install_vector(28, old_vbl); /* Remove game ISRs and reinstall menu ISR */
+	install_vector(VBL_VEC, old_vbl); /* Remove game ISRs and reinstall menu ISR */
 
 	stop_music();	/* Stop all sound */
 
@@ -157,7 +162,7 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
     {
         if (has_input())
         {
-            c = get_scan_input();
+            c = get_input();
 
             if (c == SCAN_A || c == SCAN_LEFT)
             {

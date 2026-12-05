@@ -1,5 +1,5 @@
-#ifndef TESTS
-#define TESTS
+#ifndef RAST_TESTS
+#define RAST_TESTS
 
 #include "../raster.h"
 #include <OSBIND.H>

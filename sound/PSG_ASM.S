@@ -1,3 +1,26 @@
+;	Peter Ursem
+;	purse327@mtroyal.ca
+
+;	Logan Campbell
+;	lcamp702@mtroyal.ca
+
+;	COMP2659-001
+;	Steve Kalmar
+
+;	In the Pocket - Checkpoint 4
+;	Due: Nov 25, 2026
+;	sound/psg_asm.s
+
+;	Status:
+;	  Not Tested:
+;
+;	  Tested:
+;		_read_psg
+;		_write_psg
+
+;	Purpose:
+;	Define psg assembly routines
+
 reg_sel		equ		$FF8800	
 reg_val		equ		$FF8802
 
