@@ -118,7 +118,7 @@ Input: None
 Output: None
 */
 void disable_keyclick() {
-    long exit_ssp = Super(0L);
+    long exit_ssp = Super(0);
 
     unsigned char *conterm = (unsigned char *)0x484;
     *conterm &= 0xFE;
