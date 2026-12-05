@@ -17,6 +17,9 @@
 	system/input.h
 */
 
+#ifndef INPUT_H
+#define INPUT_H
+
 #include "../types.h"
 
 #define SCAN_ESC	1
@@ -33,6 +36,36 @@
 #define SCAN_SPACE	57
 #define SCAN_ENTER	114
 
+/* ==== Function: input_init ====
+
+PURPOSE: Add IKBD ISR and disable MIDI
+
+INPUT: N/A
+
+OUTPUT: N/A
+*/
+void input_init();
+
+/* ==== Function: input_clean ====
+
+PURPOSE: Remove IKBD ISR and enable MIDI
+
+INPUT: N/A
+
+OUTPUT: N/A
+*/
+void input_clean();
+
+/* ==== Function: process_byte(UINT8 byte) ====
+
+PURPOSE: Take raw input bytes and decode them as mouse and keyboard inputs to set flags.
+
+INPUT: Input byte
+
+OUTPUT: N/A
+*/
+void process_byte(UINT8 byte);
+
 /* ==== Function: has_input ====
 
 PURPOSE: Check wether an input is waiting in the buffer.
@@ -43,17 +76,7 @@ OUTPUT: (bool) Is there an input waiting in the buffer?
 */
 bool has_input();
 
-/* ==== Function: get_ascii_input ====
-
-PURPOSE: Read an input from the input buffer.
-
-INPUT: N/A
-
-OUTPUT: (UINT8) ASCII input code from buffer.
-*/
-UINT8 get_ascii_input();
-
-/* ==== Function: get_scan_input ====
+/* ==== Function: get_input ====
 
 PURPOSE: Read an input from the input buffer.
 
@@ -61,4 +84,26 @@ INPUT: N/A
 
 OUTPUT: (UINT8) Scancode for input from buffer.
 */
-UINT8 get_scan_input();
+UINT8 get_input();
+
+/* ==== Function: mse_pos ====
+
+PURPOSE: Write the mouse position to a set of ints at the pointers
+
+INPUT: Column and row pointers
+
+OUTPUT: N/A
+*/
+void mse_pos(INT16 *c, INT16 *r);
+
+/* ==== Function: mse_btn ====
+
+PURPOSE: Returns the mouse button state
+
+INPUT: N/A
+
+OUTPUT: Current mouse buttons
+*/
+UINT8 mse_btn();
+
+#endif
