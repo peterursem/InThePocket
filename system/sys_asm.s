@@ -8,7 +8,7 @@
 ;	Steve Kalmar
 
 ;	In the Pocket - Checkpoint 5
-;	Due: Dec 8, 2026
+;	Due: Dec 9, 2026
 ;	system/sys_asm.s
 
 ;	Status:
@@ -79,4 +79,23 @@ _set_ipl:
 		move.w		a0,d0		; restore old SR into d0
 		lsr.w		#8,d0		; Shift to bits 0-2
 		andi.w		#$0007,d0	; return old IPL (0-7)
+		rts
+
+MIDI_CTRL	equ     	$FFFC04			; MIDI 6850 status/control register
+; ==== void disable_midi() ====
+; PURPOSE: Run disable MIDI IRQs
+; INPUT: None
+; OUTPUT: None
+		xdef		_disable_midi
+_disable_midi:
+		bclr.b		#7,MIDI_CTRL		; Disable MIDI IRQ 
+		rts
+
+; ==== void enable_midi() ====
+; PURPOSE: Run enable MIDI IRQs
+; INPUT: None
+; OUTPUT: None
+		xdef		_enable_midi
+_enable_midi:
+		bset.b		#7,MIDI_CTRL		; Disable MIDI IRQ 
 		rts
