@@ -15,7 +15,9 @@
 ;	  Not Tested:
 ;
 ;	  Tested:
-;		
+;		_ikbd_isr
+;		_mask_ikbd_irq
+;		_unmask_ikbd_irq
 
 ;	Purpose:
 ;	Define IKBD ISR routines

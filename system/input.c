@@ -11,8 +11,7 @@
 	In the Pocket - Checkpoint 3
 	Due: Nov 13, 2026
 
-	System keyboard input calls. These functions will eventually be replaced when TOS is
-	thrown out in favour of a custom ROM.
+	Keyboard and mouse input handling.
 
 	system/input.c
 */
