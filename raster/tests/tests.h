@@ -2,7 +2,6 @@
 #define RAST_TESTS
 
 #include "../raster.h"
-#include <OSBIND.H>
 
 #define COLS 640
 #define ROWS 400

@@ -1,4 +1,5 @@
 #include "tests.h"
+#include <osbind.h>
 
 /*
    ===== Test bitmaps =====

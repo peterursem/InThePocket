@@ -1,4 +1,5 @@
 #include "tests.h"
+#include <osbind.h>
 
 #define CHAR_HEIGHT 16
 #define CHAR_WIDTH 8

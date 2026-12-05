@@ -1,5 +1,6 @@
 #include "tests.h"
 #include "../../bitmaps/bitmaps.h"
+#include <osbind.h>
 #include <stdio.h>
 
 UINT32 *l_fb;
