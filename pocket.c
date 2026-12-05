@@ -31,7 +31,6 @@
 #define END_SCREEN_TIME 3 /* End screen linger time in seconds */
 
 #define VBL_VEC 28
-#define IKBD_VEC 70
 
 void main_init_buffers(UINT32 *buffers[2]);
 void play_game(UINT32 *buffers[2], UINT8 *buffer);
@@ -48,7 +47,9 @@ int main()
 {
 	UINT32 *buffers[2];
 	UINT8 buffer = 0;
+
 	Vector sys_vbl = install_vector(VBL_VEC, isr_vbreq);
+	input_init();
 
 	main_init_buffers(buffers);
 
@@ -58,6 +59,7 @@ int main()
 	set_screen(buffers[0]);
 
 	install_vector(VBL_VEC, sys_vbl);
+	input_clean();
 
 	return 0;
 }
@@ -116,7 +118,7 @@ void play_game(UINT32 *buffers[2], UINT8 *buffer)
 	while (!model->quit_request_buff)
 	{
 		if (has_input())
-			asynch_key_hit(model, get_scan_input());
+			asynch_key_hit(model, get_input());
 			
 		if (request_rend)
 		{
@@ -160,7 +162,7 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
     {
         if (has_input())
         {
-            c = get_scan_input();
+            c = get_input();
 
             if (c == SCAN_A || c == SCAN_LEFT)
             {
