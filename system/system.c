@@ -18,7 +18,6 @@
 */
 
 #include <osbind.h>
-#include <stdio.h> /* For disabling cursor, hopefully there is a better way. */
 #include "system.h"
 
 static UINT32 buffer[8064]; /* Extra 64 longs for 256 byte alignment */
