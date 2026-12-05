@@ -17,7 +17,7 @@
 */
 
 #include "psg.h"
-#include "../system/isr/ipl.h"
+#include "../system/system.h"
 
 #define NOISE_REG 0x6
 #define SETTINGS_REG 0x7
