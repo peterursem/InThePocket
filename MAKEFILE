@@ -13,7 +13,7 @@ effects: fx.tos
 
 # ==== SYSTEM CALLS ====
 # No ext dependencies
-SYSTEM =	build\system.o build\input.o system\sys_asm.o
+SYSTEM =	build\system.o build\input.o system\isr\ikbd.o system\sys_asm.o
 
 build\system.o: system\system.c system\system.h
 	cc68x -g -c system\system.c -o build\system.o
@@ -26,9 +26,11 @@ system\sys_asm.o: system\sys_asm.s system\system.h
 
 # ==== ISRs ====
 # Depends on events, sound, music, and system
-ISR =	system\isr\vbl.o
 system\isr\vbl.o: system\isr\vbl.s system\isr\vbl.h $(EVENTS) $(MUSIC) $(SOUND) $(SYSTEM)
 	gen -D -L2 system\isr\vbl.s
+
+system\isr\ikbd.o: system\isr\ikbd.s build\input.o
+	gen -D -L2 system\isr\ikbd.s
 
 # ==== BITMAPS ====
 # No ext dependencies
@@ -131,8 +133,8 @@ build\track.o: sound\track.c sound\track.h types.h
 # ==== GAME MODULE ====
 # Builds all objects (except tests)
 
-pocket.tos: build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) $(ISR)
-	cc68x -g build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) $(ISR) -o pocket.tos
+pocket.tos: build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
+	cc68x -g build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o -o pocket.tos
 
 build\pocket.o: pocket.c
 	cc68x -g -c pocket.c -o build\pocket.o
@@ -157,8 +159,8 @@ fx.tos: build\fxtst.o $(SOUND) $(SYSTEM)
 	cc68x -g build\fxtst.o $(SOUND) $(SYSTEM) -o fx.tos
 
 # ==== MODEL/EVENT TESTS ====
-tstinput.tos:  build\input.o build\tstinput.o
-	cc68x -g build\input.o build\tstinput.o -o tstinput.tos
+tstinput.tos:  build\tstinput.o $(SYSTEM)
+	cc68x -g build\tstinput.o $(SYSTEM) -o tstinput.tos
 
 build\tstinput.o: system\tstinput.c
 	cc68x -g -c system\tstinput.c -o build\tstinput.o
