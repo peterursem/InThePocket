@@ -150,6 +150,8 @@ OUTPUT: N/A
 */
 bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 {
+	INT16 mouse_col;
+	INT16 mouse_row;
 	UINT32 frame = 0;
     bool play = true;
 	char c;
@@ -160,6 +162,8 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 
     while (!selected)
     {
+
+
         if (has_input())
         {
             c = get_input();
@@ -184,16 +188,18 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
                 shown = button;
             else
                 shown = 0;
-
-            render_menu(buffers[*buffer], shown);
-            set_screen(buffers[*buffer]);
-            *buffer = 1 - *buffer;
             
 			frame = 0;
         }
 
 		if (request_rend)
 		{
+			
+            render_menu(buffers[*buffer], shown);
+			mse_pos(&mouse_col, &mouse_row);
+			render_mouse(buffers[*buffer], mouse_col, mouse_row);
+            set_screen(buffers[*buffer]);
+            *buffer = 1 - *buffer;
 			frame++;
 			request_rend = false;
 		}

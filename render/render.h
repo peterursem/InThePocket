@@ -161,4 +161,25 @@ OUTPUT: Places actually printed
 */
 int render_int_to_string(char *str, UINT32 value, int places);
 
+/* ==== Function: render_int_to_string ====
+PURPOSE: Converts an int value to a string and writes it to the given char array
+
+INPUT: str(char *): Pointer to string of length places + 1
+		value(int): Integer to write to the string
+	   places(int): Number of decimal digits to print
+
+OUTPUT: Places actually printed
+*/
+
+/* ==== Function: render_mouse ====
+PURPOSE: Renders a splash screen with all the game credits.
+
+INPUT: base(UINT32 *): Pointer to frame buffer, 
+					Position(row,col): the coordinates of the top left pixel of the pointer
+
+OUTPUT: N/A
+*/
+void render_mouse(UINT32 *base, INT16 c, INT16 r);
+
+
 #endif

@@ -478,3 +478,17 @@ int render_int_to_string(char *str, UINT32 value, int places)
 
 	return len;
 }
+
+/* ==== Function: render_mouse ====
+PURPOSE: Renders a splash screen with all the game credits.
+
+INPUT: base(UINT32 *): Pointer to frame buffer, 
+					Position(row,col): the coordinates of the top left pixel of the pointer
+
+OUTPUT: N/A
+*/
+
+void render_mouse(UINT32 *base, INT16 c, INT16 r){
+	plot_n16bit_bitmap((UINT16 *)base, r, c, mouse_mask, NOTE_HEAD_HEIGHT);
+	plot_16bit_bitmap((UINT16 *)base, r, c, mouse_ptr, NOTE_HEAD_HEIGHT);
+}
