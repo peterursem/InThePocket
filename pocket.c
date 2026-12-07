@@ -163,25 +163,6 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
     while (!selected)
     {
 
-
-        if (has_input())
-        {
-            c = get_input();
-
-            if (c == SCAN_A || c == SCAN_LEFT)
-            {
-                button = 1;
-                play = true;
-            }
-            else if (c == SCAN_D || c == SCAN_RIGHT)
-            {
-                button = 2;
-                play = false;
-            }
-            else if (c == SCAN_RETURN || c== SCAN_SPACE || c == SCAN_ENTER)
-                selected = true;
-        }
-
         if (frame >= 35)
         {
             if (shown == 0)
@@ -197,6 +178,13 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 			
             render_menu(buffers[*buffer], shown);
 			mse_pos(&mouse_col, &mouse_row);
+			if((70<=mouse_col && mouse_col<=344) && (333<=mouse_row && mouse_row<=367))
+				selected=(mse_btn()&2);
+			else if ((395<=mouse_col && mouse_col<=569) && (333<=mouse_row && mouse_row<=367)){
+				selected=(mse_btn()&2);
+				if(selected) play = false;
+			}
+
 			render_mouse(buffers[*buffer], mouse_col, mouse_row);
             set_screen(buffers[*buffer]);
             *buffer = 1 - *buffer;
