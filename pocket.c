@@ -164,7 +164,7 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 		mse_pos(&mouse_col, &mouse_row);
 
 		if (has_input())
-		{
+		{	/* Process keyboard inputs*/
 			char key = get_input();
 			key_sel = (key == SCAN_ENTER || key == SCAN_RETURN || key == SCAN_SPACE);
 
@@ -179,18 +179,17 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 				button = 2;
 		}
 
-		/* Mouse button select */
 		if(318 <= mouse_row && mouse_row <= 367)
-		{
+		{	/* Process mouse inputs when in button y space */
 			if(55 <= mouse_col && mouse_col <= 344)
-			{
+			{	/* Button 1 hover */
 				button = 1;
-				selected = (mse_btn()&2);
+				selected = (mse_btn()&2); /* Check for right click */
 			}
 			else if (380 <= mouse_col && mouse_col <= 569)
-			{
+			{	/* Button 2 hover */
 				button = 2;
-				selected = (mse_btn()&2);
+				selected = (mse_btn()&2); /* Check for right click */
 			}
 		}
 
@@ -204,7 +203,7 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 		selected |= key_sel;
 		
         if (frame >= 18)
-        {
+        {	/* Flash button at 1/4s interval */
             if (shown == 0)
                 shown = button;
             else
@@ -214,7 +213,7 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
         }
 
 		if (request_rend)
-		{
+		{	/* Draw menu and mouse every VBL */
             render_menu(buffers[*buffer], shown);
 			render_mouse(buffers[*buffer], mouse_col, mouse_row);
             set_screen(buffers[*buffer]);
