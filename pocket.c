@@ -150,50 +150,75 @@ OUTPUT: N/A
 */
 bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 {
+	INT16 mouse_col;
+	INT16 mouse_row;
 	UINT32 frame = 0;
-    bool play = true;
-	char c;
-
+	UINT8 shown = 0;
 	UINT8 button = 1;
+	bool play = true;
 	bool selected = false;
-    UINT8 shown = 0;
+	bool key_sel = false;
 
     while (!selected)
     {
-        if (has_input())
-        {
-            c = get_input();
+		mse_pos(&mouse_col, &mouse_row);
 
-            if (c == SCAN_A || c == SCAN_LEFT)
-            {
-                button = 1;
-                play = true;
-            }
-            else if (c == SCAN_D || c == SCAN_RIGHT)
-            {
-                button = 2;
-                play = false;
-            }
-            else if (c == SCAN_RETURN || c== SCAN_SPACE || c == SCAN_ENTER)
-                selected = true;
-        }
+		if (has_input())
+		{	/* Process keyboard inputs*/
+			char key = get_input();
+			key_sel = (key == SCAN_ENTER || key == SCAN_RETURN || key == SCAN_SPACE);
 
-        if (frame >= 35)
-        {
+			/* Quit on esc hit */
+			if (key == SCAN_ESC)
+				return false;
+
+			/* Keyboard button select */
+			if (key == SCAN_A || key == SCAN_LEFT)
+				button = 1;
+			if (key == SCAN_D || key == SCAN_RIGHT)
+				button = 2;
+		}
+
+		if(318 <= mouse_row && mouse_row <= 367)
+		{	/* Process mouse inputs when in button y space */
+			if(55 <= mouse_col && mouse_col <= 344)
+			{	/* Button 1 hover */
+				button = 1;
+				selected = (mse_btn()&2); /* Check for right click */
+			}
+			else if (380 <= mouse_col && mouse_col <= 569)
+			{	/* Button 2 hover */
+				button = 2;
+				selected = (mse_btn()&2); /* Check for right click */
+			}
+		}
+
+		/* Play condition */
+		if (button == 1)
+			play = true;
+		if (button == 2)
+			play = false;
+
+		/* Combine mouse clicks / kbd enters */
+		selected |= key_sel;
+		
+        if (frame >= 18)
+        {	/* Flash button at 1/4s interval */
             if (shown == 0)
                 shown = button;
             else
                 shown = 0;
-
-            render_menu(buffers[*buffer], shown);
-            set_screen(buffers[*buffer]);
-            *buffer = 1 - *buffer;
             
 			frame = 0;
         }
 
 		if (request_rend)
-		{
+		{	/* Draw menu and mouse every VBL */
+            render_menu(buffers[*buffer], shown);
+			render_mouse(buffers[*buffer], mouse_col, mouse_row);
+            set_screen(buffers[*buffer]);
+            *buffer = 1 - *buffer;
+
 			frame++;
 			request_rend = false;
 		}
