@@ -489,6 +489,6 @@ OUTPUT: N/A
 */
 
 void render_mouse(UINT32 *base, INT16 c, INT16 r){
-	plot_n16bit_bitmap((UINT16 *)base, r, c, CUR_OUT, NOTE_HEAD_HEIGHT);
-	plot_16bit_bitmap((UINT16 *)base, r, c, CUR_IN, NOTE_HEAD_HEIGHT);
+	plot_n16bit_bitmap((UINT16 *)base, r, c, cur_out, CUR_HEIGHT);
+	plot_16bit_bitmap((UINT16 *)base, r, c, cur_in, CUR_HEIGHT);
 }

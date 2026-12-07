@@ -72,11 +72,11 @@ extern const UINT8 multi_off[MULTI_HEIGHT];
 
 /*
 ===============  CURSORS  ===============
-8bit cursor bitmaps (8x8px).
+8bit cursor bitmaps (16x16px).
 */
-#define CUR_HEIGHT 8
+#define CUR_HEIGHT 16
 
-extern const UINT32 CUR_OUT[CUR_HEIGHT];
-extern const UINT32 CUR_IN[CUR_HEIGHT];
+extern const UINT16 cur_out[CUR_HEIGHT];
+extern const UINT16 cur_in[CUR_HEIGHT];
 
 #endif
