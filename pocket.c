@@ -154,22 +154,56 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 	INT16 mouse_row;
 	UINT32 frame = 0;
     bool play = true;
-	char c;
-
 	UINT8 button = 1;
 	bool selected = false;
+	bool key_sel = false;
     UINT8 shown = 0;
 
     while (!selected)
     {
+		mse_pos(&mouse_col, &mouse_row);
 
-		if((70<=mouse_col && mouse_col<=344) && (333<=mouse_row && mouse_row<=367))
-				button=1;
-		else if ((395<=mouse_col && mouse_col<=569) && (333<=mouse_row && mouse_row<=367)){
-				button=2;
+		if (has_input())
+		{
+			char key = get_input();
+			key_sel = (key == SCAN_ENTER || key == SCAN_RETURN || key == SCAN_SPACE);
+
+			/* Quit on esc hit */
+			if (key == SCAN_ESC)
+				return false;
+
+			/* Keyboard button select */
+			if (key == SCAN_A || key == SCAN_LEFT)
+				button = 1;
+			if (key == SCAN_D || key == SCAN_RIGHT)
+				button = 2;
 		}
+
+		/* Mouse button select */
+		if(318 <= mouse_row && mouse_row <= 367)
+		{
+			if(55 <= mouse_col && mouse_col <= 344)
+			{
+				button = 1;
+				selected = (mse_btn()&2);
+			}
+			else if (380 <= mouse_col && mouse_col <= 569)
+			{
+				button = 2;
+				selected = (mse_btn()&2);
+			}
+		}
+
+		/* Play condition */
+		if (button == 1)
+			play = true;
+		if (button == 2)
+			play = false;
+
+		/* Combine mouse clicks / kbd enters */
+		selected |= key_sel;
 		
-        if (frame >= 35)
+        if (frame >= 18)
         {
             if (shown == 0)
                 shown = button;
@@ -181,19 +215,11 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 
 		if (request_rend)
 		{
-			
             render_menu(buffers[*buffer], shown);
-			mse_pos(&mouse_col, &mouse_row);
-			if((70<=mouse_col && mouse_col<=344) && (333<=mouse_row && mouse_row<=367))
-				selected=(mse_btn()&2);
-			else if ((395<=mouse_col && mouse_col<=569) && (333<=mouse_row && mouse_row<=367)){
-				selected=(mse_btn()&2);
-				if(selected) play = false;
-			}
-
 			render_mouse(buffers[*buffer], mouse_col, mouse_row);
             set_screen(buffers[*buffer]);
             *buffer = 1 - *buffer;
+
 			frame++;
 			request_rend = false;
 		}
