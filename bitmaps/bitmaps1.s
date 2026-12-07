@@ -31,12 +31,12 @@ _bg_alt:
 ; ===============  CURSORS  ===============
 ; 8bit cursor bitmaps (8x8px).
 
-; UINT8 CUR_OUT[CUR_HEIGHT]
+; UINT8 cur_our[CUR_HEIGHT]
 		xdef		_cur_out
 _cur_out:		
 		incbin		"cursor\cur_out.bin"
 
-; UINT8 CUR_OUT[CUR_HEIGHT]
+; UINT8 cur_in[CUR_HEIGHT]
 		xdef		_cur_in
 _cur_in:		
 		incbin		"cursor\cur_in.bin"

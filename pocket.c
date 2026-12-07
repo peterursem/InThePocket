@@ -153,11 +153,11 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 	INT16 mouse_col;
 	INT16 mouse_row;
 	UINT32 frame = 0;
-    bool play = true;
+	UINT8 shown = 0;
 	UINT8 button = 1;
+	bool play = true;
 	bool selected = false;
 	bool key_sel = false;
-    UINT8 shown = 0;
 
     while (!selected)
     {
