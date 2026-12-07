@@ -70,13 +70,13 @@ extern const UINT16 target_on_bmp[NOTE_HEAD_HEIGHT];
 extern const UINT8 multi_on[MULTI_HEIGHT];
 extern const UINT8 multi_off[MULTI_HEIGHT];
 
-
 /*
-===============  Mouse pointer  ===============
-Bitmaps to show the mouse pointer on splash screen
+===============  CURSORS  ===============
+8bit cursor bitmaps (8x8px).
 */
+#define CUR_HEIGHT 8
 
-extern const UINT16 mouse_ptr[NOTE_HEAD_HEIGHT];
-extern const UINT16 mouse_mask[NOTE_HEAD_HEIGHT];
+extern const UINT32 CUR_OUT[CUR_HEIGHT];
+extern const UINT32 CUR_IN[CUR_HEIGHT];
 
 #endif

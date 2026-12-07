@@ -22,7 +22,21 @@
 
 ; ===============  BACKGROUNDS  ===============
 ; 640px wide bitmaps to plot in their entirety.
+
 ; UINT32 bg1[BG_HEIGHT]
 		xdef		_bg_alt
 _bg_alt:		
 		incbin		"bg\bg_alt.bin"
+
+; ===============  CURSORS  ===============
+; 8bit cursor bitmaps (8x8px).
+
+; UINT32 CUR_OUT[CUR_HEIGHT]
+		xdef		_cur_out
+_cur_out:		
+		incbin		"cursor\cur_out.bin"
+
+; UINT32 CUR_OUT[CUR_HEIGHT]
+		xdef		_cur_in
+_cur_in:		
+		incbin		"cursor\cur_in.bin"
