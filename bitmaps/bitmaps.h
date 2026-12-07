@@ -70,4 +70,13 @@ extern const UINT16 target_on_bmp[NOTE_HEAD_HEIGHT];
 extern const UINT8 multi_on[MULTI_HEIGHT];
 extern const UINT8 multi_off[MULTI_HEIGHT];
 
+/*
+===============  CURSORS  ===============
+8bit cursor bitmaps (8x8px).
+*/
+#define CUR_HEIGHT 8
+
+extern const UINT32 CUR_OUT[CUR_HEIGHT];
+extern const UINT32 CUR_OUT[CUR_HEIGHT];
+
 #endif
