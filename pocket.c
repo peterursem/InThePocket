@@ -163,6 +163,12 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
     while (!selected)
     {
 
+		if((70<=mouse_col && mouse_col<=344) && (333<=mouse_row && mouse_row<=367))
+				button=1;
+		else if ((395<=mouse_col && mouse_col<=569) && (333<=mouse_row && mouse_row<=367)){
+				button=2;
+		}
+		
         if (frame >= 35)
         {
             if (shown == 0)
