@@ -47,8 +47,13 @@ int main()
 {
 	UINT32 *buffers[2];
 	UINT8 buffer = 0;
-
 	Vector sys_vbl = install_vector(VBL_VEC, isr_vbreq);
+
+	long old_ssp = Super(0);
+	mfp_kbd_init();
+	mask_hbl_interrupts();
+	Super(old_ssp);
+
 	input_init();
 
 	main_init_buffers(buffers);
@@ -80,11 +85,11 @@ void main_init_buffers(UINT32 *buffers[2])
 /* ==== Function: wait_secs ====
 PURPOSE: Busy wait for some # of seconds, based on timing of VBLs
 
-INPUT: (UINT32 *[2]) Pointer to array of 2 buffer pointers
+INPUT: time (UINT16) # of seconds to wait.
 
 OUTPUT: N/A
 */
-void wait_secs(UINT32 time)
+void wait_secs(UINT16 time)
 {
 	UINT32 frames = 0;
 	while(frames < (time * 70))

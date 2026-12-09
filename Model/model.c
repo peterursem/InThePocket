@@ -30,7 +30,7 @@ OUTPUT: Model (Model *) Pointer to the new game model.
 */
 Model *model_init(const Note *arr, UINT16 notes_amt)
 {
-	UINT32 i;
+	UINT16 i;
 
 	gameModel.new_bg = 2; /* Render background on both framebuffers */
 
@@ -107,7 +107,7 @@ OUTPUT: N/A
 */
 
 void model_clear_key_buff(Model *model){
-	int i;
+	UINT16 i;
 	for(i=0; i<TARGET_COUNT; i++){
 		model->key_press_buff[i]=0;
 	}

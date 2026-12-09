@@ -16,9 +16,9 @@
 	sound/effects.c
 */
 
+#include "../system/system.h"
 #include "effects.h"
 #include "psg.h"
-#include <osbind.h>
 
 #define MISS_DUR	15
 #define PRESS_DUR	15

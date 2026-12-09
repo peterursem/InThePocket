@@ -16,9 +16,9 @@
 	sound/music.c
 */
 
+#include "../system/system.h"
 #include "music.h"
 #include "psg.h"
-#include <osbind.h>
 
 #define TRACK_END                 0x00
 

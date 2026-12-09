@@ -81,11 +81,11 @@ void meter_update_enjoyment(Meter *meter, INT8 delta);
 PURPOSE: Adds score to meter
 
 INPUT: Meter*, a pointer to a Meter struct, and the number of points to be added 
-in the form of a 32-bit unsigned Integer
+in the form of a 16-bit unsigned Integer
 
 OUTPUT: N/A
 */
-void meter_update_score(Meter *meter, UINT32 points);
+void meter_update_score(Meter *meter, UINT16 points);
 
 /* ==== Function: meter_increase_multiplier ====
 PURPOSE: Increases the multiplier progress and the multiplier, if applicable

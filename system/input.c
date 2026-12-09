@@ -16,7 +16,6 @@
 	system/input.c
 */
 
-#include <osbind.h>
 #include "input.h"
 #include "isr/ikbd.h"
 #include "system.h"
@@ -81,7 +80,6 @@ void input_init()
     ikbd_state = STATE_IDLE;
 	old_ikbd = install_vector(IKBD_VEC, ikbd_isr);
 	exit_ssp = Super(0);
-	disable_midi();
 	Super(exit_ssp);
 }
 
@@ -98,7 +96,6 @@ void input_clean()
 	long exit_ssp;
 	install_vector(IKBD_VEC,  old_ikbd);
 	exit_ssp = Super(0);
-	enable_midi();
 	Super(exit_ssp);
 }
 

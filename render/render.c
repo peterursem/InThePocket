@@ -454,29 +454,61 @@ INPUT: str(char *): Pointer to string of length places + 1
 
 OUTPUT: Places actually printed
 */
+
+void divmod10_u32(UINT32 val, UINT32 *q, UINT32 *r)
+{
+	UINT32 rem;
+    UINT32 quot = (val >> 1) + (val >> 2);
+    quot = quot + (quot >> 4);
+    quot = quot + (quot >> 8);
+    quot = quot + (quot >> 16);
+    quot = quot >> 3;
+
+    /* Compute val - quot * 10 using shifts and adds */
+    rem = val - (((quot << 2) + quot) << 1);
+
+    /* Adjust if quotient underestimated */
+    while (rem >= 10U)
+    {
+        quot += 1U;
+        rem -= 10U;
+    }
+
+    *q = quot;
+    *r = rem;
+}
+
 int render_int_to_string(char *str, UINT32 value, int places)
 {
-	int i = 0;
-	int j;
-	int len;
+    int i = 0;
+    int j;
+    int len;
 
-	do
-	{
-		str[i++] = (char)((value % 10) + '0');
-		value /= 10;
-	} while (value > 0 && i < places);
+    if (places <= 0)
+    {
+        str[0] = '\0';
+        return -1;
+    }
 
-	str[i] = '\0';
-	len = i-1;
+    do
+    {
+        UINT32 q, r;
+        divmod10_u32(value, &q, &r);
+        str[i++] = (char)(r + '0');
+        value = q;
+    } while (value > 0U && i < places);
 
-	for (j = i - 1, i = 0; i < j; i++, j--)
-	{
-		char temp = str[i];
-		str[i] = str[j];
-		str[j] = temp;
-	}
+    str[i] = '\0';
+    len = i - 1;
 
-	return len;
+    for (j = i - 1, i = 0; i < j; i++, j--)
+    {
+        char temp = str[i];
+        str[i] = str[j];
+        str[j] = temp;
+    }
+
+    return len;
 }
 
 /* ==== Function: render_mouse ====
@@ -492,3 +524,4 @@ void render_mouse(UINT32 *base, INT16 c, INT16 r){
 	plot_n16bit_bitmap((UINT16 *)base, r, c, cur_out, CUR_HEIGHT);
 	plot_16bit_bitmap((UINT16 *)base, r, c, cur_in, CUR_HEIGHT);
 }
+

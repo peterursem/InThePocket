@@ -81,21 +81,66 @@ _set_ipl:
 		andi.w		#$0007,d0	; return old IPL (0-7)
 		rts
 
-MIDI_CTRL	equ     	$FFFC04			; MIDI 6850 status/control register
-; ==== void disable_midi() ====
-; PURPOSE: Run disable MIDI IRQs
-; INPUT: None
-; OUTPUT: None
-		xdef		_disable_midi
-_disable_midi:
-		bclr.b		#7,MIDI_CTRL		; Disable MIDI IRQ 
+MFP_IERA		equ		$FFFA07			; MFP Interrupt Enable Register A
+MFP_IERB		equ		$FFFA09			; MFP Interrupt Enable Register B
+MFP_IPRA		equ		$FFFA0B			; MFP Interrupt Pending Register A
+MFP_IPRB		equ		$FFFA0D			; MFP Interrupt Pending Register B
+MFP_ISRA		equ		$FFFA0F			; MFP In-Service Register A
+MFP_ISRB		equ		$FFFA11			; MFP In-Service Register B
+MFP_IMRA		equ		$FFFA13			; MFP Interrupt Mask Register A
+MFP_IMRB		equ		$FFFA15			; MFP Interrupt Mask Register B
+MFP_VR			equ		$FFFA17			; MFP Vector Register
+MFP_TBCR		equ		$FFFA1B			; MFP Timer B Control Register
+
+KBD_CTRL		equ		$FFFC00			; Keyboard 6850 ACIA control register
+KBD_DATA		equ		$FFFC02			; Keyboard 6850 ACIA data register
+
+MFP_ACIA_BIT	equ		$40				; Bit 6: Keyboard/MIDI ACIA interrupt
+
+; ==== void mfp_kbd_init() ====
+; PURPOSE: Configure MFP and keyboard ACIA for keyboard interrupts only
+; INPUT:   None
+; OUTPUT:  None
+		xdef		_mfp_kbd_init
+_mfp_kbd_init:
+		move.b		#$00,MFP_IERA		; Disable all MFP A interrupts
+		move.b		#$00,MFP_IERB		; Disable all MFP B interrupts
+		move.b		#$00,MFP_IMRA		; Mask all MFP A interrupts
+		move.b		#$00,MFP_IMRB		; Mask all MFP B interrupts
+		move.b		#$00,MFP_TBCR		; Stop Timer B
+
+		move.b		#$00,MFP_IPRA		; Clear pending MFP A interrupts
+		move.b		#$00,MFP_IPRB		; Clear pending MFP B interrupts
+		move.b		#$00,MFP_ISRA		; Clear in-service MFP A interrupts
+		move.b		#$00,MFP_ISRB		; Clear in-service MFP B interrupts
+
+		move.b		#$48,MFP_VR			; Base vector $40 (ACIA -> vector $46 / $000118)
+
+		move.b		KBD_DATA,d0			; Flush any unread keyboard byte
+		move.b		#$03,KBD_CTRL		; Master reset keyboard ACIA
+		move.b		#$96,KBD_CTRL		; Enable RX IRQ, /64 clock, 8N1
+
+		move.b		#MFP_ACIA_BIT,MFP_IERB	; Enable ACIA interrupt in MFP
+		move.b		#MFP_ACIA_BIT,MFP_IMRB	; Unmask ACIA interrupt in MFP
 		rts
 
-; ==== void enable_midi() ====
-; PURPOSE: Run enable MIDI IRQs
-; INPUT: None
-; OUTPUT: None
-		xdef		_enable_midi
-_enable_midi:
-		bset.b		#7,MIDI_CTRL		; Disable MIDI IRQ 
+; ==== void mask_hbl_interrupts() ====
+; PURPOSE: Mask Level 2 HBL interrupts and stop Timer B
+; INPUT:   None
+; OUTPUT:  None
+		xdef		_mask_hbl_interrupts
+_mask_hbl_interrupts:
+		move.b		#$00,MFP_TBCR		; Stop Timer B
+		move.b		MFP_IERA,d0			; Read IERA
+		and.b		#$FE,d0				; Clear bit 0 (Timer B enable)
+		move.b		d0,MFP_IERA			; Write back IERA
+
+		move.b		MFP_IMRA,d0			; Read IMRA
+		and.b		#$FE,d0				; Clear bit 0 (Timer B mask)
+		move.b		d0,MFP_IMRA			; Write back IMRA
+
+		move.w		sr,d0				; Read current Status Register
+		and.w		#$F8FF,d0			; Clear IPL mask bits (bits 10..8)
+		or.w		#$0300,d0			; Set IPL mask to 3 (masks Level 2 HBL, keeps Level 6 MFP)
+		move.w		d0,sr				; Apply updated Status Register
 		rts

@@ -1,5 +1,6 @@
 # ==== Keywords ====
 
+os: os.img
 game: pocket.tos
 tests: model render raster input music sound effects vbase
 model: tstmodel.tos
@@ -133,11 +134,25 @@ build\track.o: sound\track.c sound\track.h types.h
 # ==== GAME MODULE ====
 # Builds all objects (except tests)
 
-pocket.tos: build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
-	cc68x -g build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o -o pocket.tos
+pocket.tos: build\pocket.o $(ROM) $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
+	cc68x -g build\pocket.o $(ROM) $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o -o pocket.tos
 
 build\pocket.o: pocket.c
 	cc68x -g -c pocket.c -o build\pocket.o
+
+ROM = system\start.o build\init.o
+
+os.img: os.prg
+	burnroms
+
+os.prg: $(ROM) build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
+	ld -o os.prg $(ROM) build\pocket.o $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
+
+system\start.o: system\start.s
+	gen -L2 system\start.s
+
+build\init.o: system\init.c
+	cc68x -c system\init.c -o build\init.o
 
 # ==== SOUND TESTS ====
 build\psgtst.o: sound\tests\psgtst.c sound\psg.h

@@ -17,10 +17,19 @@
 	system/system.c
 */
 
-#include <osbind.h>
 #include "system.h"
 
 static UINT32 buffer[8064]; /* Extra 64 longs for 256 byte alignment */
+
+extern long _trap_1_wl(short arg, long fn);
+
+#define SUPER_MODE 0x20
+
+long Super(long ssp)
+{
+    /* Returns previous SSP (or 0/-1 depending on _do_super branch) */
+    return _trap_1_wl(SUPER_MODE, ssp);
+}
 
 /* ==== Function: get_pbase ====
 

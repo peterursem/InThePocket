@@ -22,6 +22,8 @@
 
 #include "../types.h"
 
+long Super(long ssp);
+
 /* ==== Function: get_pbase ====
 
 PURPOSE: Get the physical base address of the current screen buffer
@@ -87,7 +89,7 @@ OUTPUT: (Vector) Previous vector at num in the table
 */
 Vector install_vector(int num, Vector vector);
 
-/*	==== UINT8 set_ipl(UINT8 level) ====
+/*	==== Function: set_ipl ====
 
 PURPOSE: Request a frame render for every VBL
 
@@ -97,24 +99,19 @@ OUTPUT: The last interrupt mask level
 */
 UINT8 set_ipl(UINT8 level);
 
-/*	==== UINT8 disable_midi() ====
-
-PURPOSE: Disable MIDI IRQs
-
-INPUT: None
-
-OUTPUT: None
+/*	==== Function: mfp_kbd_init ====
+	PURPOSE: Configure MFP and keyboard ACIA for keyboard interrupts only
+	INPUT:   None
+	OUTPUT:  None
 */
-void disable_midi();
+void mfp_kbd_init();
 
-/*	==== UINT8 enable_midi() ====
-
-PURPOSE: Enable MIDI IRQs
-
-INPUT: None
-
-OUTPUT: None
+/*	==== Function: mask_hbl_interrupts ====
+	PURPOSE: Mask Level 2 HBL interrupts and stop Timer B
+	INPUT:   None
+	OUTPUT:  None
 */
-void enable_midi();
+void mask_hbl_interrupts();
+
 
 #endif
