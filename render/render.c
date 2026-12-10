@@ -471,10 +471,6 @@ void divmod10_u32(UINT32 val, UINT32 *q, UINT32 *r)
     *r = rem;
 }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> c2988e78a9f81d0b4e649b04ca837d004ba04247
 /* ==== Function: render_int_to_string ====
 PURPOSE: Converts an int value to a string and writes it to the given char array
 
@@ -484,10 +480,6 @@ INPUT: str(char *): Pointer to string of length places + 1
 
 OUTPUT: Places actually printed
 */
-<<<<<<< HEAD
-=======
-
->>>>>>> c2988e78a9f81d0b4e649b04ca837d004ba04247
 int render_int_to_string(char *str, UINT32 value, int places)
 {
     int i = 0;
