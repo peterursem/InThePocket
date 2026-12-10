@@ -20,6 +20,7 @@
 const Note song[SONG_NOTES] = {
     /* UINT32 time, UINT8 pitch, UINT8 duration */
     {    0, 1, 0 },
+    {    0, 2, 0 },
     {  160, 0, 2 },
     {  340, 0, 2 },
     {  370, 1, 2 },
