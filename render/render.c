@@ -445,7 +445,6 @@ INPUT: val(UINT32): The Dividend.
 	   r(UINT32 *): The remainder.
 
 OUTPUT: N/A
-*/
 
 CITATION: A. Williams, “Binary Math Tricks: Shifting to Divide by Ten Ain’t Easy,” Hackaday, June 12, 2020. https://hackaday.com/2020/06/12/binary-math-tricks-shifting-to-divide-by-ten-aint-easy/ (accessed Dec. 09, 2026).
 */
