@@ -21,7 +21,7 @@
 
 #include "../model/note.h"
 
-#define SONG_NOTES 136
+#define SONG_NOTES 138
 
 extern const Note song[SONG_NOTES];
 

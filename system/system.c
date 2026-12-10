@@ -19,12 +19,20 @@
 
 #include "system.h"
 
+#define SUPER_MODE 0x20
+
 static UINT32 buffer[8064]; /* Extra 64 longs for 256 byte alignment */
 
 extern long _trap_1_wl(short arg, long fn);
 
-#define SUPER_MODE 0x20
+/* ==== Function: super ====
 
+PURPOSE: Set the super stack pointer and enter or exit supervisor mode.
+
+INPUT:  ssp(long) New super stack pointer location
+
+OUTPUT: (long) Old super stack pointer location
+*/
 long Super(long ssp)
 {
     /* Returns previous SSP (or 0/-1 depending on _do_super branch) */

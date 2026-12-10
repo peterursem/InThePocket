@@ -22,6 +22,14 @@
 
 #include "../types.h"
 
+/* ==== Function: super ====
+
+PURPOSE: Set the super stack pointer and enter or exit supervisor mode.
+
+INPUT:  ssp(long) New super stack pointer location
+
+OUTPUT: (long) Old super stack pointer location
+*/
 long Super(long ssp);
 
 /* ==== Function: get_pbase ====

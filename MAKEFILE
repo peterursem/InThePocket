@@ -1,16 +1,6 @@
 # ==== Keywords ====
 
 os: os.img
-game: pocket.tos
-tests: model render raster input music sound effects vbase
-model: tstmodel.tos
-render: tstrend.tos
-raster: tstrast.tos
-vbase: tstvbase.tos
-input: tstinput.tos
-music: music.tos
-sound: psg.tos
-effects: fx.tos
 
 # ==== SYSTEM CALLS ====
 # No ext dependencies
@@ -133,9 +123,6 @@ build\track.o: sound\track.c sound\track.h types.h
 
 # ==== GAME MODULE ====
 # Builds all objects (except tests)
-
-pocket.tos: build\pocket.o $(ROM) $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o
-	cc68x -g build\pocket.o $(ROM) $(MODEL) $(EVENTS) $(RASTER) $(BITMAPS) $(RENDER) $(SYSTEM) $(SONG) $(SOUND) $(MUSIC) system\isr\vbl.o -o pocket.tos
 
 build\pocket.o: pocket.c
 	cc68x -g -c pocket.c -o build\pocket.o

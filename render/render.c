@@ -142,24 +142,16 @@ INPUT: base(UINT32 *): Pointer to frame buffer
 
 OUTPUT: N/A
 */
-void render_menu(UINT32 *base, UINT8 selected){
-	
-	char * one_player= "1 Player";
-	char * m_exit = "exit";
+void render_menu(UINT32 *base, UINT8 selected)
+{	
+	char * one_player= "Play";
 
 	fill_screen(base);
 	plot_20l_bitmap(base, 49, bg_alt, BG_HEIGHT);
-	plot_nxstring(base, 32, 112, "In The Pocket", 2);
-	clear_region(base,333,70,35,275);
-	clear_region(base,333,395,35,175);
-	if(selected!=1){
-			plot_xstring(base, 338, 75, one_player, 2);
-	}
-	
-	if(selected!=2){
-		plot_xstring(base, 338, 423, m_exit, 2);
-	}
-
+	plot_nxstring(base, 32, 114, "In The Pocket", 2);
+	clear_region(base,333,240,48,160);
+	if(selected!=1)
+			plot_xstring(base, 345, 257, one_player, 2);
 }
 
 /* ==== Function: render_staff ====
@@ -445,16 +437,17 @@ void render_credit_splash(UINT32 *base)
 	plot_nxstring(base, music_row+76,	256, "The Cool Cats Combo", 1);
 }
 
-/* ==== Function: render_int_to_string ====
+/* ==== Function: divmod10_u32(UINT32 val, UINT32 *q, UINT32 *r) ====
 PURPOSE: Converts an int value to a string and writes it to the given char array
 
-INPUT: str(char *): Pointer to string of length places + 1
-		value(int): Integer to write to the string
-	   places(int): Number of decimal digits to print
+INPUT: UINT32 val The value to divide
+		UINT32 *q The pointer to write the quotient to
+		UINT32 *r The pointer to write the remainder to
 
 OUTPUT: Places actually printed
-*/
 
+CITATION: A. Williams, “Binary Math Tricks: Shifting to Divide by Ten Ain’t Easy,” Hackaday, June 12, 2020. https://hackaday.com/2020/06/12/binary-math-tricks-shifting-to-divide-by-ten-aint-easy/ (accessed Dec. 09, 2026).
+*/
 void divmod10_u32(UINT32 val, UINT32 *q, UINT32 *r)
 {
 	UINT32 rem;
@@ -478,6 +471,15 @@ void divmod10_u32(UINT32 val, UINT32 *q, UINT32 *r)
     *r = rem;
 }
 
+/* ==== Function: render_int_to_string ====
+PURPOSE: Converts an int value to a string and writes it to the given char array
+
+INPUT: str(char *): Pointer to string of length places + 1
+		value(int): Integer to write to the string
+	   places(int): Number of decimal digits to print
+
+OUTPUT: Places actually printed
+*/
 int render_int_to_string(char *str, UINT32 value, int places)
 {
     int i = 0;
@@ -519,7 +521,6 @@ INPUT: base(UINT32 *): Pointer to frame buffer,
 
 OUTPUT: N/A
 */
-
 void render_mouse(UINT32 *base, INT16 c, INT16 r){
 	plot_n16bit_bitmap((UINT16 *)base, r, c, cur_out, CUR_HEIGHT);
 	plot_16bit_bitmap((UINT16 *)base, r, c, cur_in, CUR_HEIGHT);

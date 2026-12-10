@@ -114,11 +114,11 @@ _mfp_kbd_init:
 		move.b		#$00,MFP_ISRA		; Clear in-service MFP A interrupts
 		move.b		#$00,MFP_ISRB		; Clear in-service MFP B interrupts
 
-		move.b		#$48,MFP_VR			; Base vector $40 (ACIA -> vector $46 / $000118)
+		move.b		#$48,MFP_VR
 
 		move.b		KBD_DATA,d0			; Flush any unread keyboard byte
 		move.b		#$03,KBD_CTRL		; Master reset keyboard ACIA
-		move.b		#$96,KBD_CTRL		; Enable RX IRQ, /64 clock, 8N1
+		move.b		#$96,KBD_CTRL		; ST Keyboard settings
 
 		move.b		#MFP_ACIA_BIT,MFP_IERB	; Enable ACIA interrupt in MFP
 		move.b		#MFP_ACIA_BIT,MFP_IMRB	; Unmask ACIA interrupt in MFP

@@ -13,6 +13,10 @@ cd ..
 echo 'Delete system ASM objects'
 cd system
 Rm *.o
+echo 'Delete system ISR ASM objects'
+cd isr
+Rm *.o
+cd ..
 cd ..
 echo 'Delete C object files'
 cd build
@@ -20,3 +24,6 @@ Rm *.o
 cd ..
 echo 'Delete program'
 Rm *.tos
+Rm *.pro
+echo 'Delete image'
+Rm *.img

@@ -186,16 +186,12 @@ bool display_menu(UINT32 *buffers[2], UINT8 *buffer)
 
 		if(318 <= mouse_row && mouse_row <= 367)
 		{	/* Process mouse inputs when in button y space */
-			if(55 <= mouse_col && mouse_col <= 344)
+			if(175 <= mouse_col && mouse_col <= 464)
 			{	/* Button 1 hover */
 				button = 1;
 				selected = (mse_btn()&2); /* Check for right click */
 			}
-			else if (380 <= mouse_col && mouse_col <= 569)
-			{	/* Button 2 hover */
-				button = 2;
-				selected = (mse_btn()&2); /* Check for right click */
-			}
+
 		}
 
 		/* Play condition */
