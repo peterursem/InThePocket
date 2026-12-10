@@ -445,14 +445,14 @@ void render_credit_splash(UINT32 *base)
 	plot_nxstring(base, music_row+76,	256, "The Cool Cats Combo", 1);
 }
 
-/* ==== Function: render_int_to_string ====
-PURPOSE: Converts an int value to a string and writes it to the given char array
+/* ==== Function: divmod10_u32 ====
+PURPOSE: Divides a number by 10
 
-INPUT: str(char *): Pointer to string of length places + 1
-		value(int): Integer to write to the string
-	   places(int): Number of decimal digits to print
+INPUT: val(UINT32): The Dividend.
+		q(UINT32 *): The Quotient.  
+	   r(UINT32 *): The remainder.
 
-OUTPUT: Places actually printed
+OUTPUT: N/A
 */
 
 void divmod10_u32(UINT32 val, UINT32 *q, UINT32 *r)
@@ -477,6 +477,17 @@ void divmod10_u32(UINT32 val, UINT32 *q, UINT32 *r)
     *q = quot;
     *r = rem;
 }
+
+
+/* ==== Function: render_int_to_string ====
+PURPOSE: Converts an int value to a string and writes it to the given char array
+
+INPUT: str(char *): Pointer to string of length places + 1
+		value(int): Integer to write to the string
+	   places(int): Number of decimal digits to print
+
+OUTPUT: Places actually printed
+*/
 
 int render_int_to_string(char *str, UINT32 value, int places)
 {
