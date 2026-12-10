@@ -148,7 +148,7 @@ void render_menu(UINT32 *base, UINT8 selected)
 
 	fill_screen(base);
 	plot_20l_bitmap(base, 49, bg_alt, BG_HEIGHT);
-	plot_nxstring(base, 32, 114, "In The Pocket", 2);
+	plot_nxstring(base, 32, 112, "In The Pocket", 2);
 	clear_region(base,333,240,48,160);
 	if(selected!=1)
 			plot_xstring(base, 345, 257, one_player, 2);
