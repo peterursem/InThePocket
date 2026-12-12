@@ -3,7 +3,8 @@
   A jazz-themed rhythm game with mechanics inspired by <em>Guitar Hero</em>.<br />
   Written in M68K Assembly and C for the Atari ST in high-resolution monochrome mode.<br />
   A semester-long project for <strong>Computing Machinery II (COMP 2659)</strong> at Mount Royal University.<br /><br />
-  <strong>Authors:</strong> Peter Ursem, Logan Campbell &nbsp;|&nbsp; <strong>Instructor:</strong> Steve Kalmar &nbsp;|&nbsp; <strong>Term:</strong> Winter 2026
+  <strong>Authors:</strong> Peter Ursem, Logan Campbell &nbsp;|&nbsp; <strong>Instructor:</strong> Steve Kalmar &nbsp;|&nbsp; <strong>Term:</strong> Winter 2026<br /><br />
+  Available online at <a href="https://pocket.ursem.ca/">pocket.ursem.ca</a> for desktop and mobile (Experimental)
 </div>
 
 ---
